@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Rundtour</title>
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--fg:#111;--mut:#6b6b70;--line:#8883;--acc:#0a6cff}
@@ -48,6 +49,8 @@ input[type=date],input[type=time]{display:flex;align-items:center;line-height:24
 #days div.best{border-color:#30a46c}
 #days small{display:block;color:#30a46c;font-weight:700;min-height:16px}
 progress{width:100%;accent-color:var(--acc)}
+#axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:0 4px}
+#days div{cursor:pointer}
 </style>
 </head>
 <body>
@@ -88,9 +91,10 @@ progress{width:100%;accent-color:var(--acc)}
 <div id="list"></div>
 <p id="ivl" aria-live="polite"></p>
 <svg id="prof" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+<div id="axis"></div>
 <button id="gpx" hidden>GPX teilen / speichern</button>
 <button id="save" class="sec" hidden>☆ Strecke merken</button>
-<details><summary>★ Gespeicherte Strecken</summary><div id="favs"></div></details>
+<details><summary>★ Gespeicherte Strecken</summary><div id="favs"></div><button id="exp" class="sec">Strecken exportieren</button><label>Strecken importieren<input id="imp" type="file" accept=".json,application/json"></label></details>
 <div class="bar"><button id="go">Runden suchen</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -143,7 +147,7 @@ $('go').onclick=async()=>{
   const km=targetKm(),hm=+$('hm').value,tk=tol('tk'),th=tol('th');
   if(!(km>=15&&km<=200)){$('msg').textContent='Bitte 15 bis 200 km eingeben.';return}
   try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
-  ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML='';$('gpx').hidden=true;
+  ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
   sel=null;others.clearLayers();marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
@@ -177,7 +181,14 @@ $('go').onclick=async()=>{
   if(best.length)show(0);
 };
 
+function profile(){
+  const q=resample(sel.pts),el=q.map(p=>p[2]),lo=Math.min(...el),hi=Math.max(...el),span=Math.max(100,hi-lo),total=q[q.length-1][3]||1;
+  const line=(a,c,w)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${a.map(p=>(p[3]/total*300).toFixed(1)+','+(85-(p[2]-lo)/span*80).toFixed(1)).join(' ')}"/>`;
+  $('prof').innerHTML=line(q,'#0a6cff',1.5)+marks.map(m=>line(q.filter(p=>p[3]>=m[0][3]&&p[3]<=m[1][3]),'#e8590c',3)).join('');
+  $('axis').innerHTML=`<span>0 km</span><span>${Math.round(lo)}–${Math.round(hi)} m ü. NN</span><span>${total.toFixed(0)} km</span>`;
+}
 function show(i){
+  marks=[];
   sel=best[i];
   [...$('list').children].forEach((e,j)=>e.classList.toggle('on',i===j));
   if(line)line.remove();
@@ -185,8 +196,7 @@ function show(i){
   best.forEach((o,j)=>{if(j!==i)L.polyline(o.pts.map(p=>[p[1],p[0]]),{color:'#888',weight:4,opacity:.7}).on('click',ev=>{L.DomEvent.stopPropagation(ev);show(j)}).addTo(others)});
   line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
   map.fitBounds(line.getBounds(),{padding:[20,20]});
-  const el=sel.pts.map(p=>p[2]),lo=Math.min(...el),span=Math.max(100,Math.max(...el)-lo);
-  $('prof').innerHTML=`<polyline fill="none" stroke="#0a6cff" stroke-width="1.5" points="${el.map((h,k)=>(k/(el.length-1)*300).toFixed(1)+','+(85-(h-lo)/span*80).toFixed(1)).join(' ')}"/>`;
+  profile();
   $('gpx').hidden=$('save').hidden=false;
   intervals(sel);
 }
@@ -200,7 +210,7 @@ async function weather(){
     const pts=q.time.slice(first,first+4).map((x,n)=>(q.precipitation_probability_max[first+n]??100)+2*(q.wind_speed_10m_max[first+n]??50)),top=pts.indexOf(Math.min(...pts));
     if(first>=0)$('days').innerHTML=q.time.slice(first,first+4).map((day,n)=>{
       const k=first+n,val=(a,u)=>a[k]==null?'–':Math.round(a[k])+u,dir=q.wind_direction_10m_dominant[k];
-      return `<div class="${n===top?'best':''}"><small>${n===top?'Top':''}</small>${new Date(day+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}<b>${val(q.temperature_2m_max,'°')}</b>${val(q.temperature_2m_min,'°')}<br>💧 ${val(q.precipitation_probability_max,' %')}<br>💨 ${dir==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(dir/45)%8]} ${val(q.wind_speed_10m_max,'')}</div>`;
+      return `<div data-d="${day}" class="${n===top?'best':''}"><small>${n===top?'Top':''}</small>${new Date(day+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}<b>${val(q.temperature_2m_max,'°')}</b>${val(q.temperature_2m_min,'°')}<br>💧 ${val(q.precipitation_probability_max,' %')}<br>💨 ${dir==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(dir/45)%8]} ${val(q.wind_speed_10m_max,'')}</div>`;
     }).join('');
     const h=j.hourly,i=h.time.indexOf(when().slice(0,13)+':00');
     if(i<0){$('wx').textContent='Für diese Zeit gibt es keine Vorhersage.';return null}
@@ -259,6 +269,7 @@ async function intervals(r){
     if(ok&&t>=min){marks.push([q[i],q[j]]);L.polyline(q.slice(i,j+1).map(p=>[p[1],p[0]]),{color:'#e8590c',weight:7}).addTo(layer);i=j+Math.ceil(pause*25/6)}
     else i=ok?q.length:j+1;
   }
+  profile();
   $('ivl').textContent=`${marks.length} von ${n} Intervallen gefunden (orange). Bei ${watt} W in der Ebene ca. ${speed(watt,0).toFixed(0)} km/h. `+marks.map((m,k)=>`${k+1}: km ${m[0][3].toFixed(1)}–${m[1][3].toFixed(1)}`).join(' · ')+note;
 }
 
@@ -281,14 +292,36 @@ function renderFavs(){
 }
 $('save').onclick=()=>store([...load(),sel]);
 renderFavs();
+async function share(file){
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+}
+$('exp').onclick=()=>share(new File([JSON.stringify(load())],'rundtour-strecken.json',{type:'application/json'}));
+$('imp').onchange=async()=>{
+  try{
+    const num=Number.isFinite;
+    const add=JSON.parse(await $('imp').files[0].text()).filter(f=>num(f.km)&&num(f.hm)&&Array.isArray(f.pts)&&f.pts.length>1&&f.pts.every(p=>p.slice(0,3).every(num)));
+    const all=load(),key=f=>f.km+'/'+f.hm+'/'+f.pts.length,have=new Set(all.map(key));
+    const fresh=add.filter(f=>!have.has(key(f))).map(f=>({...f,msgs:Array.isArray(f.msgs)?f.msgs:[]}));
+    store([...all,...fresh]);$('msg').textContent=`${fresh.length} Strecken importiert.`;
+  }catch(e){$('msg').textContent='Datei konnte nicht gelesen werden.'}
+  $('imp').value='';
+};
+$('days').onclick=e=>{const c=e.target.closest('[data-d]');if(c){$('dat').value=c.dataset.d;weather()}};
+const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid'];
+try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
+$('prf').disabled=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
+document.addEventListener('change',e=>{
+  try{localStorage.rtS=JSON.stringify(Object.fromEntries(KEEP.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])))}catch(x){}
+  if(sel&&['in','im','ip','pw','kg'].includes(e.target.id))intervals(sel);
+});
 weather();
 
 $('wx').textContent='';
 $('gpx').onclick=async()=>{
   const xml=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Rundtour" xmlns="http://www.topografix.com/GPX/1/1">${marks.map((m,k)=>[0,1].map(e=>`<wpt lat="${m[e][1]}" lon="${m[e][0]}"><name>${e?'Ende':'Start'} ${k+1}</name></wpt>`).join('')).join('')}<trk><name>Rundtour ${Math.round(sel.km)} km</name><trkseg>${sel.pts.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
   const file=new File([xml],`rundtour_${Math.round(sel.km)}km.gpx`,{type:'application/gpx+xml'});
-  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+  share(file);
 };
 </script>
 </body>
