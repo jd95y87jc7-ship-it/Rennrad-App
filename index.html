@@ -52,6 +52,7 @@ progress{width:100%;accent-color:var(--acc)}
 #axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:0 4px}
 #days div{cursor:pointer}
 #windinfo,#climbs{white-space:pre-line;line-height:1.7}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -85,7 +86,7 @@ progress{width:100%;accent-color:var(--acc)}
 <label>Ø Tempo für Ankunft (km/h)<input id="v" type="number" value="27"></label>
 </div>
 <label><input type="checkbox" id="wind" checked>Gegen den Wind starten (Richtung „egal“)</label>
-<label><input type="checkbox" id="paved" checked>Rennrad: Runden mit Schotter aussortieren</label>
+<label id="pavedbox"><input type="checkbox" id="paved" checked>Rennrad: Runden mit Schotter aussortieren</label>
 <label><input type="checkbox" id="avoid">Gespeicherte Strecken meiden</label>
 </details>
 <p id="msg" aria-live="polite"></p>
@@ -119,7 +120,7 @@ if(d.getUTCHours()<8||d.getUTCHours()>14){if(d.getUTCHours()>14)d.setUTCDate(d.g
 $('dat').value=d.toISOString().slice(0,10);$('tm').value=d.toISOString().slice(11,13)+':00';
 const when=()=>$('dat').value+'T'+($('tm').value||'12:00');
 
-$('bike').onchange=()=>{const g=$('bike').value==='gravel';$('v').value=g?22:27;$('prf').disabled=g;weather()};
+$('bike').onchange=()=>{const g=$('bike').value==='gravel';$('v').value=g?22:27;$('prf').disabled=g;$('pavedbox').hidden=g;weather()};
 for(const id of['pw','kg']){try{const x=localStorage['rt_'+id];if(x)$(id).value=x}catch(e){}$(id).onchange=()=>{try{localStorage['rt_'+id]=$(id).value}catch(e){}}}
 function speed(watt,grade){
   const g=$('bike').value==='gravel',m=+$('kg').value,cda=g?.4:.32,crr=g?.008:.005;
@@ -387,7 +388,7 @@ $('imp').onchange=async()=>{
 $('days').onclick=e=>{const c=e.target.closest('[data-d]');if(c){$('dat').value=c.dataset.d;weather()}};
 const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep'];
 try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
-$('prf').disabled=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
+$('prf').disabled=$('pavedbox').hidden=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
 document.addEventListener('change',e=>{
   try{localStorage.rtS=JSON.stringify(Object.fromEntries(KEEP.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])))}catch(x){}
   if(sel&&['in','im','ip','pw','kg','rep'].includes(e.target.id))intervals(sel);
