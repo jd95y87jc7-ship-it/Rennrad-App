@@ -33,7 +33,7 @@ button.sec{background:var(--card);color:var(--acc)}
 .r small{display:block;color:var(--mut)}
 .r button{width:auto;padding:4px 10px;font-size:13px;margin-top:6px;background:none;color:#e5484d}
 #msg,#wx,#ivl{margin:10px 4px}
-#days:empty,#msg:empty,#wx:empty,#ivl:empty{display:none}
+#windinfo:empty,#climbs:empty,#days:empty,#msg:empty,#wx:empty,#ivl:empty{display:none}
 #prof{width:100%;height:80px;display:block}
 #prof:empty{display:none}
 #days{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:13px}
@@ -51,6 +51,7 @@ input[type=date],input[type=time]{display:flex;align-items:center;line-height:24
 progress{width:100%;accent-color:var(--acc)}
 #axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:0 4px}
 #days div{cursor:pointer}
+#windinfo,#climbs{white-space:pre-line;line-height:1.7}
 </style>
 </head>
 <body>
@@ -76,6 +77,7 @@ progress{width:100%;accent-color:var(--acc)}
 <label>Pause (min)<input id="ip" type="number" value="5"></label>
 <label>Zielleistung (Watt)<input id="pw" type="number" inputmode="numeric" value="210"></label>
 <label>Fahrer + Rad (kg)<input id="kg" type="number" inputmode="numeric" value="85"></label>
+<label style="grid-column:1/-1">Wo fahren?<select id="rep"><option value="0">Verschiedene Abschnitte</option><option value="1">Immer derselbe Anstieg</option></select></label>
 </div></details>
 <details><summary>⚙️ Optionen</summary>
 <div class="g" style="margin-top:10px">
@@ -83,6 +85,7 @@ progress{width:100%;accent-color:var(--acc)}
 <label>Ø Tempo für Ankunft (km/h)<input id="v" type="number" value="27"></label>
 </div>
 <label><input type="checkbox" id="wind" checked>Gegen den Wind starten (Richtung „egal“)</label>
+<label><input type="checkbox" id="paved" checked>Rennrad: Runden mit Schotter aussortieren</label>
 <label><input type="checkbox" id="avoid">Gespeicherte Strecken meiden</label>
 </details>
 <p id="msg" aria-live="polite"></p>
@@ -92,6 +95,8 @@ progress{width:100%;accent-color:var(--acc)}
 <p id="ivl" aria-live="polite"></p>
 <svg id="prof" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
 <div id="axis"></div>
+<div id="windinfo" class="card"></div>
+<div id="climbs" class="card"></div>
 <button id="gpx" hidden>GPX teilen / speichern</button>
 <button id="save" class="sec" hidden>☆ Strecke merken</button>
 <details><summary>★ Gespeicherte Strecken</summary><div id="favs"></div><button id="exp" class="sec">Strecken exportieren</button><label>Strecken importieren<input id="imp" type="file" accept=".json,application/json"></label></details>
@@ -122,8 +127,8 @@ function speed(watt,grade){
   for(let i=0;i<30;i++){const v=(lo+hi)/2,need=(m*9.81*(crr+grade/100)*v+.6*cda*v**3)/.97;need>watt?hi=v:lo=v}
   return lo*3.6;
 }
-const LOOSE=/surface=(unpaved|gravel|fine_gravel|compacted|dirt|ground|sett|cobblestone)/;
-const loose=r=>r.pts.reduce((a,p,i)=>i&&p[3]?a+km2(r.pts[i-1],p):a,0);
+const surf=t=>/surface=(unpaved|gravel|fine_gravel|compacted|dirt|ground|earth|grass|sand|mud|pebblestone)/.test(t)||(/highway=(track|path)/.test(t)&&!/surface=|tracktype=grade1/.test(t))?1:/surface=(sett|cobblestone|unhewn_cobblestone)/.test(t)?2:0;
+const loose=(r,k)=>r.pts.reduce((a,p,i)=>i&&p[3]===k?a+km2(r.pts[i-1],p):a,0);
 
 const tol=id=>$(id).value==='x'?Infinity:+$(id).value;
 const targetKm=()=>tol('tk')<Infinity?+$('km').value:tol('th')<Infinity?Math.min(150,Math.max(20,$('hm').value/10)):60;
@@ -156,7 +161,7 @@ async function route(radius,dir){
   const h=msgs[0]||[],t=h.indexOf('WayTags'),dd=h.indexOf('Distance');
   let at=0,i=0,done=0;
   for(const m of msgs.slice(1)){
-    at+=m[dd]/1000;const flag=LOOSE.test(m[t])?1:0;
+    at+=m[dd]/1000;const flag=surf(m[t]||'');
     while(i<raw.length&&done<=at+.005){raw[i][3]=flag;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
   }
   const pts=trim(raw);
@@ -171,13 +176,13 @@ $('go').onclick=async()=>{
   try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
   ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
-  sel=null;others.clearLayers();marks=[];layer.clearLayers();$('ivl').textContent='';
+  sel=null;others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
   const dirs=v===''&&$('wind').checked&&w!=null?[0,-30,30,-60,60].map(o=>Math.round(w+o+360)%360):v===''?[0,60,120,180,240,300]:[0,-25,25,-50,50].map(o=>(+v+o+360)%360);
   const all=[];let err='';
-  const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk;
+  const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk&&($('bike').value==='gravel'||!$('paved').checked||loose(r,1)<=.5);
   for(const [i,dir] of dirs.entries()){
     if(ctl.signal.aborted)break;
     if(new Set(all.filter(fits).map(q=>q.dir)).size>=3)break;
@@ -194,10 +199,10 @@ $('go').onclick=async()=>{
   const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';
   const miss=r=>Math.abs(r.km-km)/tk+Math.abs(r.hm-hm)/th;
   const near=all.length&&all.reduce((a,b)=>miss(a)<miss(b)?a:b);
-  $('msg').textContent=best.length?'':stopped?'Suche abgebrochen.':near?`Keine Runde innerhalb deiner Toleranzen gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm.`:'Keine Route gefunden. '+err.slice(0,200);
+  $('msg').textContent=best.length?'':stopped?'Suche abgebrochen.':near?`Keine Runde innerhalb deiner Toleranzen gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm, ${loose(near,1).toFixed(1)} km Schotter.`:'Keine Route gefunden. '+err.slice(0,200);
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
-    e.innerHTML=`<small>Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r).toFixed(1)} km lose oder gepflastert</small>`;
+    e.innerHTML=`<small>Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
     e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
   });
   if(best.length)show(0);
@@ -209,6 +214,39 @@ function profile(){
   $('prof').innerHTML=line(q,'#0a6cff',1.5)+marks.map(m=>line(q.filter(p=>p[3]>=m[0][3]&&p[3]<=m[1][3]),'#e8590c',3)).join('');
   $('axis').innerHTML=`<span>0 km</span><span>${Math.round(lo)}–${Math.round(hi)} m ü. NN</span><span>${total.toFixed(0)} km</span>`;
 }
+let wx=null;
+const windLayer=L.layerGroup().addTo(map);
+function climbs(){
+  const q=resample(sel.pts),out=[];
+  const add=(a,b)=>{
+    while(a+3<b&&q[a+3][2]-q[a][2]<6)a++;
+    const up=q[b][2]-q[a][2],len=(b-a)/10;
+    if(up>=30&&len>=.5&&up/len/10>=3)out.push(`km ${q[a][3].toFixed(1)}: ${len.toFixed(1)} km mit Ø ${(up/len/10).toFixed(1)} % (${Math.round(up)} hm)`);
+  };
+  let lo=0,hi=0;
+  q.forEach((p,i)=>{
+    if(p[2]>q[hi][2])hi=i;
+    else if(q[hi][2]-p[2]>10){add(lo,hi);lo=hi=i}
+    if(p[2]<q[lo][2]&&hi===lo)lo=hi=i;
+  });
+  add(lo,hi);
+  $('climbs').textContent=out.length?'⛰️ Anstiege\n'+out.join('\n'):'⛰️ Keine nennenswerten Anstiege';
+}
+function wind(){
+  windLayer.clearLayers();$('windinfo').textContent='';
+  if(!sel||!wx)return;
+  const q=resample(sel.pts),sum={head:[0,0],side:[0,0],tail:[0,0]},v=+$('v').value||27,total=q[q.length-1][3];
+  for(let a=0;a<q.length-1;a+=5){
+    const b=Math.min(a+5,q.length-1),k=Math.min(wx.h.time.length-1,wx.i+Math.floor(q[a][3]/v));
+    const brg=Math.atan2((q[b][0]-q[a][0])*Math.cos(q[a][1]*Math.PI/180),q[b][1]-q[a][1]);
+    const c=Math.cos(brg-wx.h.wind_direction_10m[k]*Math.PI/180),type=c>.5?'head':c<-.5?'tail':'side';
+    sum[type][q[a][3]<total/2?0:1]+=q[b][3]-q[a][3];
+    if(type!=='side')L.polyline(q.slice(a,b+1).map(p=>[p[1],p[0]]),{color:type==='head'?'#e5484d':'#30a46c',weight:5,interactive:false}).addTo(windLayer);
+  }
+  const km=x=>Math.round(x[0]+x[1]);
+  $('windinfo').textContent=`💨 Wind auf der Strecke\nGegenwind ${km(sum.head)} km (rot) · Rückenwind ${km(sum.tail)} km (grün) · Seite ${km(sum.side)} km\nGegenwind 1. Hälfte ${Math.round(sum.head[0])} km, 2. Hälfte ${Math.round(sum.head[1])} km`;
+  layer.eachLayer?.(l=>l.bringToFront?.());
+}
 function show(i){
   marks=[];
   sel=best[i];
@@ -218,14 +256,14 @@ function show(i){
   best.forEach((o,j)=>{if(j!==i)L.polyline(o.pts.map(p=>[p[1],p[0]]),{color:'#888',weight:4,opacity:.7}).on('click',ev=>{L.DomEvent.stopPropagation(ev);show(j)}).addTo(others)});
   line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
   map.fitBounds(line.getBounds(),{padding:[20,20]});
-  profile();
+  profile();climbs();wind();
   $('gpx').hidden=$('save').hidden=false;
   intervals(sel);
 }
 
 async function weather(){
   if(!start)return null;
-  $('wx').textContent='Lade Wetter …';$('days').innerHTML='';
+  $('wx').textContent='Lade Wetter …';wx=null;$('days').innerHTML='';
   try{
     const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${start[0]}&longitude=${start[1]}&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&forecast_days=16&timezone=auto`)).json();
     const q=j.daily,first=q.time.indexOf(when().slice(0,10));
@@ -243,6 +281,7 @@ async function weather(){
     const day=j.daily.time.indexOf(when().slice(0,10)),set=j.daily.sunset[day];
     if(set&&new Date(when()).getTime()+dur*36e5>new Date(set).getTime()-18e5)t+=`\n⚠️ Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.`;
     $('wx').textContent=t;
+    wx={h,i};wind();
     return h.wind_direction_10m[i];
   }catch(e){$('wx').textContent='Wetter nicht erreichbar.';return null}
 }
@@ -279,6 +318,24 @@ async function intervals(r){
   const bear=(a,b)=>Math.atan2((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1])*180/Math.PI;
   for(let i=1;i<q.length-1;i++)if(Math.abs((bear(q[i],q[i+1])-bear(q[i-1],q[i])+540)%360-180)>75)bad.add(i);
   let i=Math.ceil(($('v').value||27)*.25*10);
+  if($('rep').value==='1'){
+    let pick=null;
+    for(let a=i;a<q.length-1;a++){
+      let t=0,j=a;
+      while(t<min&&j<q.length-1&&!bad.has(j)){
+        const g=(q[Math.min(j+5,q.length-1)][2]-q[j][2])/Math.max(1,Math.min(5,q.length-1-j));
+        if(g<-1||g>9)break;
+        t+=.1/speed(watt,g)*60;j++;
+      }
+      if(t<min)continue;
+      const grade=(q[j][2]-q[a][2])/((j-a)*100)*100,miss=Math.abs(grade-5);
+      if(!pick||miss<pick.miss)pick={a,j,grade,miss};
+    }
+    if(pick){marks.push([q[pick.a],q[pick.j]]);L.polyline(q.slice(pick.a,pick.j+1).map(p=>[p[1],p[0]]),{color:'#e8590c',weight:7}).addTo(layer)}
+    profile();
+    $('ivl').textContent=pick?`${n} × ${min} min bei ${watt} W an km ${q[pick.a][3].toFixed(1)}–${q[pick.j][3].toFixed(1)} (Ø ${pick.grade.toFixed(1)} %). Nach jedem Intervall umdrehen und zurückrollen; die Wiederholungen sind nicht in Länge und GPX enthalten.`+note:'Kein passender Abschnitt für diese Dauer. Kürzere Intervalle oder andere Runde wählen.'+note;
+    return;
+  }
   while(i<q.length-1&&marks.length<n){
     let t=0,j=i,ok=true;
     while(t<min&&j<q.length-1){
@@ -328,12 +385,12 @@ $('imp').onchange=async()=>{
   $('imp').value='';
 };
 $('days').onclick=e=>{const c=e.target.closest('[data-d]');if(c){$('dat').value=c.dataset.d;weather()}};
-const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid'];
+const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep'];
 try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
 $('prf').disabled=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
 document.addEventListener('change',e=>{
   try{localStorage.rtS=JSON.stringify(Object.fromEntries(KEEP.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])))}catch(x){}
-  if(sel&&['in','im','ip','pw','kg'].includes(e.target.id))intervals(sel);
+  if(sel&&['in','im','ip','pw','kg','rep'].includes(e.target.id))intervals(sel);
 });
 weather();
 
