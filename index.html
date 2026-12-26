@@ -52,6 +52,8 @@ select{padding-right:30px;background-image:linear-gradient(45deg,transparent 50%
 <label>Länge (km)<input id="km" type="number" inputmode="numeric" value="60" min="15" max="200"></label>
 <label>Höhenmeter<input id="hm" type="number" inputmode="numeric" value="600" min="0"></label>
 
+<label>Toleranz Länge<select id="tk"><option value="2">±2 km</option><option value="5" selected>±5 km</option><option value="10">±10 km</option><option value="20">±20 km</option><option value="x">Länge egal</option></select></label>
+<label>Toleranz Höhe<select id="th"><option value="50">±50 hm</option><option value="100" selected>±100 hm</option><option value="200">±200 hm</option><option value="400">±400 hm</option><option value="x">Höhe egal</option></select></label>
 <label>Startdatum<input id="dat" type="date"></label>
 <label>Startzeit<input id="tm" type="time"></label>
 <label style="grid-column:1/-1">Richtung<select id="dir"><option value="">egal</option><option value="0">Norden</option><option value="45">Nordost</option><option value="90">Osten</option><option value="135">Südost</option><option value="180">Süden</option><option value="225">Südwest</option><option value="270">Westen</option><option value="315">Nordwest</option></select></label>
@@ -113,6 +115,10 @@ function loose(r){
   return r.msgs.slice(1).reduce((a,m)=>a+(LOOSE.test(m[t])?m[d]/1000:0),0);
 }
 
+const tol=id=>$(id).value==='x'?Infinity:+$(id).value;
+const targetKm=()=>tol('tk')<Infinity?+$('km').value:tol('th')<Infinity?Math.min(150,Math.max(20,$('hm').value/10)):60;
+$('tk').onchange=()=>{$('km').disabled=$('tk').value==='x'};
+$('th').onchange=()=>{$('hm').disabled=$('th').value==='x'};
 async function route(radius,dir){
   const u=`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
   const r=await fetch(u);
@@ -123,9 +129,9 @@ async function route(radius,dir){
 
 $('go').onclick=async()=>{
   if(!start){$('msg').textContent='Bitte zuerst einen Start wählen: Standort-Knopf oder auf die Karte tippen.';$('msg').scrollIntoView({behavior:'smooth'});return}
-  const km=+$('km').value,hm=+$('hm').value;
+  const km=targetKm(),hm=+$('hm').value,tk=tol('tk'),th=tol('th');
   if(!(km>=15&&km<=200)){$('msg').textContent='Bitte 15 bis 200 km eingeben.';return}
-  try{localStorage.rt=JSON.stringify({start,km,hm})}catch(e){}
+  try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
   $('go').disabled=true;$('list').innerHTML='';$('prof').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
   sel=null;others.clearLayers();marks=[];layer.clearLayers();$('ivl').textContent='';
@@ -134,23 +140,23 @@ $('go').onclick=async()=>{
   const w=await weather();
   const dirs=v===''&&$('wind').checked&&w!=null?[0,-30,30,-60,60].map(o=>Math.round(w+o+360)%360):v===''?[0,60,120,180,240,300]:[0,-25,25,-50,50].map(o=>(+v+o+360)%360);
   const all=[];let err='';
-  const fits=r=>Math.abs(r.hm-hm)<=100&&Math.abs(r.km-km)<=5;
+  const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk;
   for(const [i,dir] of dirs.entries()){
     if(new Set(all.filter(fits).map(q=>q.dir)).size>=3)break;
     $('msg').textContent=`Suche passende Runden … (Versuch ${i+1})`;
     try{
       let a=await route(km*1000/4.9,dir);all.push(a);
-      for(let n=0;n<2&&Math.abs(a.km-km)>5;n++){a=await route(a.radius*km/a.km,dir);all.push(a)}
+      for(let n=0;n<2&&Math.abs(a.km-km)>tk;n++){a=await route(a.radius*km/a.km,dir);all.push(a)}
     }catch(e){err=e.message}
   }
-  const score=r=>Math.abs(r.km-km)/km+Math.abs(r.hm-hm)/Math.max(hm,200)+($('avoid').checked?overlap(r.pts):0);
+  const score=r=>(tk<Infinity?Math.abs(r.km-km)/km:0)+(th<Infinity?Math.abs(r.hm-hm)/Math.max(hm,200):0)+($('avoid').checked?overlap(r.pts):0);
   all.sort((a,b)=>score(a)-score(b));
   const ok=all.filter(fits);
   best=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
   $('go').disabled=false;
-  const miss=r=>Math.abs(r.km-km)/5+Math.abs(r.hm-hm)/100;
+  const miss=r=>Math.abs(r.km-km)/tk+Math.abs(r.hm-hm)/th;
   const near=all.length&&all.reduce((a,b)=>miss(a)<miss(b)?a:b);
-  $('msg').textContent=best.length?'':near?`Keine Runde mit ${km} ±5 km und ${hm} ±100 hm gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm.`:'Keine Route gefunden. '+err.slice(0,200);
+  $('msg').textContent=best.length?'':near?`Keine Runde innerhalb deiner Toleranzen gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm.`:'Keine Route gefunden. '+err.slice(0,200);
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
     e.innerHTML=`<small>Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>ca. ${loose(r).toFixed(1)} km lose oder gepflastert</small>`;
@@ -185,7 +191,7 @@ async function weather(){
     }).join('');
     const h=j.hourly,i=h.time.indexOf(when().slice(0,13)+':00');
     if(i<0){$('wx').textContent='Für diese Zeit gibt es keine Vorhersage.';return null}
-    const dur=$('km').value/($('v').value||27);
+    const dur=targetKm()/($('v').value||27);
     const at=k=>{const n=['N','NO','O','SO','S','SW','W','NW'][Math.round(h.wind_direction_10m[k]/45)%8];return `${Math.round(h.temperature_2m[k])} °C, Regen ${h.precipitation_probability[k]??'?'} %, Wind ${n} ${Math.round(h.wind_speed_10m[k])} (Böen ${Math.round(h.wind_gusts_10m[k])}) km/h`};
     const end=Math.min(h.time.length-1,i+Math.ceil(dur));
     let t=`Start: ${at(i)}. Ankunft: ${at(end)}.`;
