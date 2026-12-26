@@ -33,8 +33,8 @@ button.sec{background:var(--card);color:var(--acc)}
 .r button{width:auto;padding:4px 10px;font-size:13px;margin-top:6px;background:none;color:#e5484d}
 #msg,#wx,#ivl{margin:10px 4px}
 #days:empty,#msg:empty,#wx:empty,#ivl:empty{display:none}
-svg{width:100%;height:80px;display:block}
-svg:empty{display:none}
+#prof{width:100%;height:80px;display:block}
+#prof:empty{display:none}
 #days{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:13px}
 #days b{display:block;font-size:16px}
 </style>
@@ -84,8 +84,10 @@ let start=null,line,best=[],sel;
 try{const s=JSON.parse(localStorage.rt);start=s.start;$('km').value=s.km;$('hm').value=s.hm}catch(e){}
 const map=L.map('map').setView(start||[51.2,10.4],start?11:5);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-let pin=start&&L.circleMarker(start,{radius:8}).addTo(map);
-const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=L.circleMarker(p,{radius:8}).addTo(map);$('msg').textContent=''};
+const mark=p=>L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#e5484d',fillOpacity:1}).bindTooltip('Start',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);
+const others=L.layerGroup().addTo(map);
+let pin=start&&mark(start);
+const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=mark(p);$('msg').textContent=''};
 map.on('click',e=>{setStart([e.latlng.lat,e.latlng.lng]);weather()});
 $('loc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{setStart([p.coords.latitude,p.coords.longitude]);map.setView(start,12);weather()},()=>$('msg').textContent='Standort nicht verfügbar.');
 const d=new Date(Date.now()+36e5-new Date().getTimezoneOffset()*6e4);
@@ -120,7 +122,7 @@ $('go').onclick=async()=>{
   try{localStorage.rt=JSON.stringify({start,km,hm})}catch(e){}
   $('go').disabled=true;$('list').innerHTML='';$('prof').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
-  sel=null;marks=[];layer.clearLayers();$('ivl').textContent='';
+  sel=null;others.clearLayers();marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
@@ -141,7 +143,7 @@ $('go').onclick=async()=>{
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
     e.innerHTML=`<small>Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>ca. ${loose(r).toFixed(1)} km lose oder gepflastert</small>`;
-    e.onclick=()=>show(i);$('list').append(e);
+    e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
   });
   if(best.length)show(0);
 };
@@ -150,8 +152,10 @@ function show(i){
   sel=best[i];
   [...$('list').children].forEach((e,j)=>e.classList.toggle('on',i===j));
   if(line)line.remove();
+  others.clearLayers();
+  best.forEach((o,j)=>{if(j!==i)L.polyline(o.pts.map(p=>[p[1],p[0]]),{color:'#888',weight:4,opacity:.7}).on('click',ev=>{L.DomEvent.stopPropagation(ev);show(j)}).addTo(others)});
   line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
-  map.fitBounds(line.getBounds());
+  map.fitBounds(line.getBounds(),{padding:[20,20]});
   const el=sel.pts.map(p=>p[2]),lo=Math.min(...el),span=Math.max(100,Math.max(...el)-lo);
   $('prof').innerHTML=`<polyline fill="none" stroke="#0a6cff" stroke-width="1.5" points="${el.map((h,k)=>(k/(el.length-1)*300).toFixed(1)+','+(85-(h-lo)/span*80).toFixed(1)).join(' ')}"/>`;
   $('gpx').hidden=$('save').hidden=false;
@@ -241,7 +245,7 @@ function renderFavs(){
     const e=document.createElement('div');e.className='r';e.textContent=`${f.km.toFixed(1)} km · ${f.hm} hm (antippen zum Öffnen)`;
     const del=document.createElement('button');del.textContent='Löschen';
     del.onclick=ev=>{ev.stopPropagation();const a=load();a.splice(i,1);store(a)};
-    e.onclick=()=>{best=[f];$('list').innerHTML='';show(0)};
+    e.onclick=()=>{best=[f];$('list').innerHTML='';show(0);$('map').scrollIntoView({behavior:'smooth'})};
     e.append(del);$('favs').append(e);
   });
 }
