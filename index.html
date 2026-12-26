@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rundtour</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--fg:#111;--mut:#6b6b70;--line:#8883;--acc:#0a6cff}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f2f2f2;--mut:#9a9aa0}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:env(safe-area-inset-top) 12px calc(96px + env(safe-area-inset-bottom));font:16px system-ui;background:var(--bg);color:var(--fg)}
+h1{font-size:28px;margin:16px 4px 10px}
+h3{font-size:13px;color:var(--mut);text-transform:uppercase;margin:20px 4px 6px}
+.card,details{background:var(--card);border-radius:14px;padding:12px;margin-top:10px}
+summary{font-weight:600;cursor:pointer}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+.g label{margin:0}
+input,select,button{font:inherit;color:var(--fg)}
+input,select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:4px}
+input[type=checkbox]{width:auto;margin-right:8px}
+button{width:100%;padding:12px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;margin-top:10px}
+button.sec{background:var(--card);color:var(--acc)}
+#map{height:42vh;border-radius:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + env(safe-area-inset-bottom));max-width:640px;margin:auto;z-index:1000}
+.bar button{box-shadow:0 4px 14px #0006}
+.r{background:var(--card);border:2px solid transparent;border-radius:14px;padding:12px;margin-top:8px}
+.r.on{border-color:var(--acc)}
+.r b{font-size:20px;margin-right:12px}
+.r small{display:block;color:var(--mut)}
+.r button{width:auto;padding:4px 10px;font-size:13px;margin-top:6px;background:none;color:#e5484d}
+#msg,#wx,#ivl{margin:10px 4px}
+#days:empty,#msg:empty,#wx:empty,#ivl:empty{display:none}
+svg{width:100%;height:80px;display:block}
+svg:empty{display:none}
+#days{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:13px}
+#days b{display:block;font-size:16px}
+</style>
+</head>
+<body>
+<h1>🚴 Rundtour</h1>
+<div id="map"></div>
+<button id="loc" class="sec">📍 Mein Standort als Start</button>
+<label style="text-align:center;margin-top:4px">oder Startpunkt auf der Karte antippen</label>
+<div class="card g">
+<label style="grid-column:1/-1">Rad<select id="bike"><option value="road">🚴 Rennrad</option><option value="gravel">🪨 Gravel</option></select></label>
+<label>Länge (km)<input id="km" type="number" inputmode="numeric" value="60" min="15" max="200"></label>
+<label>Höhenmeter<input id="hm" type="number" inputmode="numeric" value="600" min="0"></label>
+<label>Richtung<select id="dir"><option value="">egal</option><option value="0">Norden</option><option value="45">Nordost</option><option value="90">Osten</option><option value="135">Südost</option><option value="180">Süden</option><option value="225">Südwest</option><option value="270">Westen</option><option value="315">Nordwest</option></select></label>
+<label>Startzeit<input id="t" type="datetime-local"></label>
+</div>
+<details><summary>⚡ Intervalle</summary>
+<div class="g" style="margin-top:10px">
+<label>Anzahl (0 = aus)<input id="in" type="number" value="0" min="0" max="10"></label>
+<label>Minuten je Intervall<input id="im" type="number" value="12"></label>
+<label>Pause (min)<input id="ip" type="number" value="5"></label>
+<label>Zielleistung (Watt)<input id="pw" type="number" inputmode="numeric" value="210"></label>
+<label>Fahrer + Rad (kg)<input id="kg" type="number" inputmode="numeric" value="85"></label>
+</div></details>
+<details><summary>⚙️ Optionen</summary>
+<div class="g" style="margin-top:10px">
+<label>Verkehr<select id="prf"><option value="fastbike-lowtraffic">wenig</option><option value="fastbike-verylowtraffic">sehr wenig</option><option value="fastbike">egal (schnell)</option></select></label>
+<label>Schnitt (km/h)<input id="v" type="number" value="27"></label>
+</div>
+<label><input type="checkbox" id="wind" checked>Gegen den Wind starten (Richtung „egal“)</label>
+<label><input type="checkbox" id="avoid">Gespeicherte Strecken meiden</label>
+</details>
+<p id="msg" aria-live="polite"></p>
+<div id="wx" class="card"></div>
+<div id="days" class="card"></div>
+<div id="list"></div>
+<p id="ivl" aria-live="polite"></p>
+<svg id="prof" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+<button id="gpx" hidden>GPX teilen / speichern</button>
+<button id="save" class="sec" hidden>☆ Strecke merken</button>
+<details><summary>★ Gespeicherte Strecken</summary><div id="favs"></div></details>
+<div class="bar"><button id="go">Runden suchen</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let start=null,line,best=[],sel;
+try{const s=JSON.parse(localStorage.rt);start=s.start;$('km').value=s.km;$('hm').value=s.hm}catch(e){}
+const map=L.map('map').setView(start||[51.2,10.4],start?11:5);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+let pin=start&&L.circleMarker(start,{radius:8}).addTo(map);
+const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=L.circleMarker(p,{radius:8}).addTo(map);$('msg').textContent=''};
+map.on('click',e=>{setStart([e.latlng.lat,e.latlng.lng]);weather()});
+$('loc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{setStart([p.coords.latitude,p.coords.longitude]);map.setView(start,12);weather()},()=>$('msg').textContent='Standort nicht verfügbar.');
+const d=new Date(Date.now()+36e5-new Date().getTimezoneOffset()*6e4);
+$('t').value=d.toISOString().slice(0,13)+':00';
+
+$('bike').onchange=()=>{const g=$('bike').value==='gravel';$('v').value=g?22:27;$('prf').disabled=g;weather()};
+for(const id of['pw','kg']){try{const x=localStorage['rt_'+id];if(x)$(id).value=x}catch(e){}$(id).onchange=()=>{try{localStorage['rt_'+id]=$(id).value}catch(e){}}}
+function speed(watt,grade){
+  const g=$('bike').value==='gravel',m=+$('kg').value,cda=g?.4:.32,crr=g?.008:.005;
+  let lo=1,hi=25;
+  for(let i=0;i<30;i++){const v=(lo+hi)/2,need=(m*9.81*(crr+grade/100)*v+.6*cda*v**3)/.97;need>watt?hi=v:lo=v}
+  return lo*3.6;
+}
+const LOOSE=/surface=(unpaved|gravel|fine_gravel|compacted|dirt|ground|sett|cobblestone)/;
+function loose(r){
+  const h=r.msgs[0]||[],t=h.indexOf('WayTags'),d=h.indexOf('Distance');
+  return r.msgs.slice(1).reduce((a,m)=>a+(LOOSE.test(m[t])?m[d]/1000:0),0);
+}
+
+async function route(radius,dir){
+  const u=`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
+  const r=await fetch(u);
+  if(!r.ok)throw Error(await r.text());
+  const f=(await r.json()).features[0];
+  return{km:f.properties['track-length']/1000,hm:+f.properties['filtered ascend'],pts:f.geometry.coordinates,msgs:f.properties.messages||[],dir,radius};
+}
+
+$('go').onclick=async()=>{
+  if(!start){$('msg').textContent='Bitte zuerst einen Start wählen: Standort-Knopf oder auf die Karte tippen.';$('msg').scrollIntoView({behavior:'smooth'});return}
+  const km=+$('km').value,hm=+$('hm').value;
+  if(!(km>=15&&km<=200)){$('msg').textContent='Bitte 15 bis 200 km eingeben.';return}
+  try{localStorage.rt=JSON.stringify({start,km,hm})}catch(e){}
+  $('go').disabled=true;$('list').innerHTML='';$('prof').innerHTML='';$('gpx').hidden=true;
+  if(line)line.remove();
+  sel=null;marks=[];layer.clearLayers();$('ivl').textContent='';
+  const v=$('dir').value;
+  $('msg').scrollIntoView({behavior:'smooth'});
+  const w=await weather();
+  const dirs=v===''&&$('wind').checked&&w!=null?[0,-30,30,-60,60].map(o=>Math.round(w+o+360)%360):v===''?[0,60,120,180,240,300]:[0,-25,25,-50,50].map(o=>(+v+o+360)%360);
+  const all=[];let err='';
+  for(const [i,dir] of dirs.entries()){
+    $('msg').textContent=`Suche Runde ${i+1} von ${dirs.length} …`;
+    try{
+      let a=await route(km*1000/4.9,dir);all.push(a);
+      if(Math.abs(a.km-km)/km>.08)all.push(await route(a.radius*km/a.km,dir));
+    }catch(e){err=e.message}
+  }
+  const score=r=>Math.abs(r.km-km)/km+Math.abs(r.hm-hm)/Math.max(hm,200)+($('avoid').checked?overlap(r.pts):0);
+  all.sort((a,b)=>score(a)-score(b));
+  best=all.filter((r,i)=>all.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
+  $('go').disabled=false;
+  $('msg').textContent=best.length?'':'Keine Route gefunden. '+err.slice(0,200);
+  best.forEach((r,i)=>{
+    const e=document.createElement('div');e.className='r';
+    e.innerHTML=`<small>Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>ca. ${loose(r).toFixed(1)} km lose oder gepflastert</small>`;
+    e.onclick=()=>show(i);$('list').append(e);
+  });
+  if(best.length)show(0);
+};
+
+function show(i){
+  sel=best[i];
+  [...$('list').children].forEach((e,j)=>e.classList.toggle('on',i===j));
+  if(line)line.remove();
+  line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
+  map.fitBounds(line.getBounds());
+  const el=sel.pts.map(p=>p[2]),lo=Math.min(...el),span=Math.max(100,Math.max(...el)-lo);
+  $('prof').innerHTML=`<polyline fill="none" stroke="#0a6cff" stroke-width="1.5" points="${el.map((h,k)=>(k/(el.length-1)*300).toFixed(1)+','+(85-(h-lo)/span*80).toFixed(1)).join(' ')}"/>`;
+  $('gpx').hidden=$('save').hidden=false;
+  intervals(sel);
+}
+
+async function weather(){
+  if(!start)return null;
+  $('wx').textContent='Lade Wetter …';$('days').innerHTML='';
+  try{
+    const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${start[0]}&longitude=${start[1]}&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&forecast_days=16&timezone=auto`)).json();
+    const q=j.daily,first=q.time.indexOf($('t').value.slice(0,10));
+    if(first>=0)$('days').innerHTML=q.time.slice(first,first+4).map((day,n)=>{
+      const k=first+n,val=(a,u)=>a[k]==null?'–':Math.round(a[k])+u,dir=q.wind_direction_10m_dominant[k];
+      return `<div>${new Date(day+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}<b>${val(q.temperature_2m_max,'°')}</b>${val(q.temperature_2m_min,'°')}<br>💧 ${val(q.precipitation_probability_max,' %')}<br>💨 ${dir==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(dir/45)%8]} ${val(q.wind_speed_10m_max,'')}</div>`;
+    }).join('');
+    const h=j.hourly,i=h.time.indexOf($('t').value.slice(0,13)+':00');
+    if(i<0){$('wx').textContent='Für diese Zeit gibt es keine Vorhersage.';return null}
+    const dur=$('km').value/($('v').value||27);
+    const at=k=>{const n=['N','NO','O','SO','S','SW','W','NW'][Math.round(h.wind_direction_10m[k]/45)%8];return `${Math.round(h.temperature_2m[k])} °C, Regen ${h.precipitation_probability[k]??'?'} %, Wind ${n} ${Math.round(h.wind_speed_10m[k])} (Böen ${Math.round(h.wind_gusts_10m[k])}) km/h`};
+    const end=Math.min(h.time.length-1,i+Math.ceil(dur));
+    let t=`Start: ${at(i)}. Ankunft: ${at(end)}.`;
+    const day=j.daily.time.indexOf($('t').value.slice(0,10)),set=j.daily.sunset[day];
+    if(set&&new Date($('t').value).getTime()+dur*36e5>new Date(set).getTime()-18e5)t+=` ⚠️ Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.`;
+    $('wx').textContent=t;
+    return h.wind_direction_10m[i];
+  }catch(e){$('wx').textContent='Wetter nicht erreichbar.';return null}
+}
+$('t').onchange=weather;
+
+const km2=(a,b)=>Math.hypot((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1])*111.2;
+function resample(p){
+  const o=[[...p[0],0]];let d=0,next=.1;
+  for(let i=1;i<p.length;i++){
+    const l=km2(p[i-1],p[i]);
+    while(l&&d+l>=next){const f=(next-d)/l;o.push([0,1,2].map(k=>p[i-1][k]+f*(p[i][k]-p[i-1][k])).concat(next));next+=.1}
+    d+=l;
+  }
+  return o;
+}
+let marks=[],layer=L.layerGroup().addTo(map);
+async function intervals(r){
+  layer.clearLayers();marks=[];$('ivl').textContent='';
+  const n=+$('in').value,min=+$('im').value,pause=+$('ip').value,watt=+$('pw').value;
+  if(!(n>0&&min>0&&watt>0&&$('kg').value>0))return;
+  $('ivl').textContent='Suche Intervall-Abschnitte …';
+  const q=resample(r.pts),bad=new Set();let note='';
+  const near=(lon,lat)=>q.forEach((p,i)=>{if(km2(p,[lon,lat])<.07)bad.add(i)});
+  try{
+    const line=q.filter((p,i)=>i%2===0).map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(',');
+    const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:`[out:json][timeout:25];node["highway"~"^(traffic_signals|stop)$"](around:30,${line});out;`})});
+    (await res.json()).elements.forEach(e=>near(e.lon,e.lat));
+  }catch(e){note=' Ampeln konnten nicht geprüft werden.'}
+  if(r!==sel)return;
+  const head=r.msgs[0]||[],x=head.indexOf('Longitude'),y=head.indexOf('Latitude'),tg=head.indexOf('WayTags'),dist=head.indexOf('Distance');
+  let km=0;
+  r.msgs.slice(1).forEach(m=>{
+    const from=km;km+=m[dist]/1000;
+    if($('bike').value!=='gravel'&&LOOSE.test(m[tg]))q.forEach((p,i)=>{if(p[3]>=from&&p[3]<=km)bad.add(i)});
+  });
+  const bear=(a,b)=>Math.atan2((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1])*180/Math.PI;
+  for(let i=1;i<q.length-1;i++)if(Math.abs((bear(q[i],q[i+1])-bear(q[i-1],q[i])+540)%360-180)>75)bad.add(i);
+  let i=Math.ceil(($('v').value||27)*.25*10);
+  while(i<q.length-1&&marks.length<n){
+    let t=0,j=i,ok=true;
+    while(t<min&&j<q.length-1){
+      const g=(q[Math.min(j+5,q.length-1)][2]-q[j][2])/(Math.min(5,q.length-1-j)*100)*100;
+      if(bad.has(j)||g<-1||g>7){ok=false;break}
+      t+=.1/speed(watt,g)*60;j++;
+    }
+    if(ok&&t>=min){marks.push([q[i],q[j]]);L.polyline(q.slice(i,j+1).map(p=>[p[1],p[0]]),{color:'#e8590c',weight:7}).addTo(layer);i=j+Math.ceil(pause*25/6)}
+    else i=ok?q.length:j+1;
+  }
+  $('ivl').textContent=`${marks.length} von ${n} Intervallen gefunden (orange). Bei ${watt} W in der Ebene ca. ${speed(watt,0).toFixed(0)} km/h. `+marks.map((m,k)=>`${k+1}: km ${m[0][3].toFixed(1)}–${m[1][3].toFixed(1)}`).join(' · ')+note;
+}
+
+const load=()=>{try{return JSON.parse(localStorage.favs)||[]}catch(e){return[]}};
+const cells=p=>new Set(resample(p).map(q=>Math.round(q[0]*350)+'/'+Math.round(q[1]*550)));
+function overlap(p){
+  const old=new Set(load().flatMap(f=>[...cells(f.pts)])),c=[...cells(p)];
+  return .5*c.filter(k=>old.has(k)).length/c.length;
+}
+function store(f){try{localStorage.favs=JSON.stringify(f)}catch(e){$('msg').textContent='Speichern nicht möglich.'}renderFavs()}
+function renderFavs(){
+  $('favs').innerHTML='';
+  load().forEach((f,i)=>{
+    const e=document.createElement('div');e.className='r';e.textContent=`${f.km.toFixed(1)} km · ${f.hm} hm (antippen zum Öffnen)`;
+    const del=document.createElement('button');del.textContent='Löschen';
+    del.onclick=ev=>{ev.stopPropagation();const a=load();a.splice(i,1);store(a)};
+    e.onclick=()=>{best=[f];$('list').innerHTML='';show(0)};
+    e.append(del);$('favs').append(e);
+  });
+}
+$('save').onclick=()=>store([...load(),sel]);
+renderFavs();
+weather();
+
+$('wx').textContent='';
+$('gpx').onclick=async()=>{
+  const xml=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Rundtour" xmlns="http://www.topografix.com/GPX/1/1">${marks.map((m,k)=>[0,1].map(e=>`<wpt lat="${m[e][1]}" lon="${m[e][0]}"><name>${e?'Ende':'Start'} ${k+1}</name></wpt>`).join('')).join('')}<trk><name>Rundtour ${Math.round(sel.km)} km</name><trkseg>${sel.pts.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
+  const file=new File([xml],`rundtour_${Math.round(sel.km)}km.gpx`,{type:'application/gpx+xml'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+};
+</script>
+</body>
+</html>
