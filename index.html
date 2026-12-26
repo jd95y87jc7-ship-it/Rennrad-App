@@ -242,10 +242,9 @@ function wind(){
     const brg=Math.atan2((q[b][0]-q[a][0])*Math.cos(q[a][1]*Math.PI/180),q[b][1]-q[a][1]);
     const c=Math.cos(brg-wx.h.wind_direction_10m[k]*Math.PI/180),type=c>.5?'head':c<-.5?'tail':'side';
     sum[type][q[a][3]<total/2?0:1]+=q[b][3]-q[a][3];
-    if(type!=='side')L.polyline(q.slice(a,b+1).map(p=>[p[1],p[0]]),{color:type==='head'?'#e5484d':'#30a46c',weight:5,interactive:false}).addTo(windLayer);
   }
   const km=x=>Math.round(x[0]+x[1]);
-  $('windinfo').textContent=`💨 Wind auf der Strecke\nGegenwind ${km(sum.head)} km (rot) · Rückenwind ${km(sum.tail)} km (grün) · Seite ${km(sum.side)} km\nGegenwind 1. Hälfte ${Math.round(sum.head[0])} km, 2. Hälfte ${Math.round(sum.head[1])} km`;
+  $('windinfo').textContent=`💨 Wind auf der Strecke\nGegenwind ${km(sum.head)} km · Rückenwind ${km(sum.tail)} km · Seite ${km(sum.side)} km\nGegenwind 1. Hälfte ${Math.round(sum.head[0])} km, 2. Hälfte ${Math.round(sum.head[1])} km`;
   layer.eachLayer?.(l=>l.bringToFront?.());
 }
 function show(i){
