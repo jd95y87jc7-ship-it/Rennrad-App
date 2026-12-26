@@ -123,22 +123,44 @@ function speed(watt,grade){
   return lo*3.6;
 }
 const LOOSE=/surface=(unpaved|gravel|fine_gravel|compacted|dirt|ground|sett|cobblestone)/;
-function loose(r){
-  const h=r.msgs[0]||[],t=h.indexOf('WayTags'),d=h.indexOf('Distance');
-  return r.msgs.slice(1).reduce((a,m)=>a+(LOOSE.test(m[t])?m[d]/1000:0),0);
-}
+const loose=r=>r.pts.reduce((a,p,i)=>i&&p[3]?a+km2(r.pts[i-1],p):a,0);
 
 const tol=id=>$(id).value==='x'?Infinity:+$(id).value;
 const targetKm=()=>tol('tk')<Infinity?+$('km').value:tol('th')<Infinity?Math.min(150,Math.max(20,$('hm').value/10)):60;
 $('tk').onchange=()=>{$('km').disabled=$('tk').value==='x'};
 $('th').onchange=()=>{$('hm').disabled=$('th').value==='x'};
 let ctl=null;
+const lenKm=p=>p.reduce((a,x,i)=>i?a+km2(p[i-1],x):0,0);
+function climb(p){let ref=p[0][2],up=0;for(const x of p){if(x[2]>ref+8){up+=x[2]-ref;ref=x[2]}else if(x[2]<ref-8)ref=x[2]}return up}
+// Stichfahrten: kommt die Route nach kurzer Strecke zum selben Punkt zurück, fällt das Stück weg
+function trim(p){
+  const max=Math.min(5,lenKm(p)*.15),out=[];
+  for(let i=0;i<p.length;i++){
+    out.push(p[i]);
+    let d=0,back=i;
+    for(let j=i+1;j<p.length;j++){
+      d+=km2(p[j-1],p[j]);
+      if(d>max)break;
+      if(d>.04&&km2(p[i],p[j])<.015)back=j;
+    }
+    i=back;
+  }
+  return out;
+}
 async function route(radius,dir){
   const u=`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
   const r=await fetch(u,{signal:ctl?.signal});
   if(!r.ok)throw Error(await r.text());
   const f=(await r.json()).features[0];
-  return{km:f.properties['track-length']/1000,hm:+f.properties['filtered ascend'],pts:f.geometry.coordinates,msgs:f.properties.messages||[],dir,radius};
+  const raw=f.geometry.coordinates.map(p=>p.slice(0,3)),msgs=f.properties.messages||[];
+  const h=msgs[0]||[],t=h.indexOf('WayTags'),dd=h.indexOf('Distance');
+  let at=0,i=0,done=0;
+  for(const m of msgs.slice(1)){
+    at+=m[dd]/1000;const flag=LOOSE.test(m[t])?1:0;
+    while(i<raw.length&&done<=at+.005){raw[i][3]=flag;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
+  }
+  const pts=trim(raw);
+  return{km:Math.max(0,f.properties['track-length']/1000-(lenKm(raw)-lenKm(pts))),hm:Math.max(0,Math.round(+f.properties['filtered ascend']-(climb(raw)-climb(pts)))),pts,dir,radius};
 }
 
 $('go').onclick=async()=>{
@@ -250,12 +272,10 @@ async function intervals(r){
     (await res.json()).elements.forEach(e=>near(e.lon,e.lat));
   }catch(e){note=' Ampeln konnten nicht geprüft werden.'}
   if(r!==sel)return;
-  const head=r.msgs[0]||[],x=head.indexOf('Longitude'),y=head.indexOf('Latitude'),tg=head.indexOf('WayTags'),dist=head.indexOf('Distance');
-  let km=0;
-  r.msgs.slice(1).forEach(m=>{
-    const from=km;km+=m[dist]/1000;
-    if($('bike').value!=='gravel'&&LOOSE.test(m[tg]))q.forEach((p,i)=>{if(p[3]>=from&&p[3]<=km)bad.add(i)});
-  });
+  if($('bike').value!=='gravel'){
+    let at=0;
+    r.pts.forEach((p,i)=>{if(!i)return;const from=at;at+=km2(r.pts[i-1],p);if(p[3])q.forEach((x,k)=>{if(x[3]>=from-.05&&x[3]<=at+.05)bad.add(k)})});
+  }
   const bear=(a,b)=>Math.atan2((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1])*180/Math.PI;
   for(let i=1;i<q.length-1;i++)if(Math.abs((bear(q[i],q[i+1])-bear(q[i-1],q[i])+540)%360-180)>75)bad.add(i);
   let i=Math.ceil(($('v').value||27)*.25*10);
