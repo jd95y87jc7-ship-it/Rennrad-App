@@ -92,10 +92,19 @@ body{background:transparent}
 #cafeinfo:empty{display:none}
 .seg.nav{margin:10px 0 0}
 #days{margin-top:6px}
+#wx{white-space:normal;line-height:1.4}
+#wx table{width:100%;border-collapse:collapse;table-layout:fixed}
+#wx th{width:44%;text-align:left;font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
+#wx td{text-align:right;font-weight:600;white-space:nowrap}
+#wx tr+tr>*{border-top:1px solid var(--line)}
+#wx th,#wx td{padding:8px 2px}
+#wx small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+#wx .warn{color:#ff8a1f}
+#wx p{margin:8px 0 0}
 </style>
 </head>
 <body>
-<svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
+<svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.500V5a2 2 0 0 0-4 0v9.500a4 4 0 1 0 4 0z"/></symbol><symbol id="i-gust" viewBox="0 0 24 24"><path d="M3 7h9a2.500 2.500 0 1 0-2.500-2.500M3 12h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
 <h1><img src="icon.png" alt="">Rundtour</h1>
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
@@ -471,12 +480,14 @@ async function weather(){
     const h=j.hourly,i=h.time.indexOf(when().slice(0,13)+':00');
     if(i<0){$('wx').textContent='Für diese Zeit gibt es keine Vorhersage.';return null}
     const dur=targetKm()/($('v').value||27);
-    const at=k=>{const n=['N','NO','O','SO','S','SW','W','NW'][Math.round(h.wind_direction_10m[k]/45)%8];return `${Math.round(h.temperature_2m[k])} °C, Regen ${h.precipitation_probability[k]??'?'} %, Wind ${n} ${Math.round(h.wind_speed_10m[k])} (Böen ${Math.round(h.wind_gusts_10m[k])}) km/h`};
     const end=Math.min(h.time.length-1,i+Math.ceil(dur));
-    let t=`Start: ${at(i)}\nAnkunft: ${at(end)}`;
-    const day=j.daily.time.indexOf(when().slice(0,10)),set=j.daily.sunset[day];
-    if(set&&new Date(when()).getTime()+dur*36e5>new Date(set).getTime()-18e5)t+=`\nAchtung: Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.`;
-    $('wx').textContent=t;
+    const day=j.daily.time.indexOf($('dat').value),set=j.daily.sunset[day];
+    const from=new Date(when()).getTime(),arrive=new Date(from+dur*36e5);
+    const clock=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    const from8=['N','NO','O','SO','S','SW','W','NW'];
+    const val=(x,u)=>x==null?'–':Math.round(x)+u;
+    const row=(icon,name,key,u,warn,extra)=>`<tr><th><svg class="i"><use href="#i-${icon}"/></svg>${name}</th>${[i,end].map(k=>`<td class="${h[key][k]>=warn?'warn':''}">${extra?from8[Math.round(h.wind_direction_10m[k]/45)%8]+' ':''}${val(h[key][k],u)}</td>`).join('')}</tr>`;
+    $('wx').innerHTML=`<table><tr><th></th><td><small>Start</small>${clock(new Date(from))}</td><td><small>Ankunft</small>${clock(arrive)}</td></tr>${row('temp','Temperatur','temperature_2m','°',99)}${row('drop','Regenrisiko','precipitation_probability',' %',50)}${row('wind','Wind (km/h)','wind_speed_10m','',30,true)}${row('gust','Böen (km/h)','wind_gusts_10m','',40)}</table>`+(set&&arrive.getTime()>new Date(set).getTime()-18e5?`<p class="warn">Achtung: Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.</p>`:'');
     wx={h,i};wind();
     return h.wind_direction_10m[i];
   }catch(e){$('wx').textContent='Wetter nicht erreichbar.';return null}
