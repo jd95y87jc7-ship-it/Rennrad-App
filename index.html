@@ -213,8 +213,11 @@ async function goAB(){
   }
   const stopped=me.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';
   if(!ab)return;
-  const clean=all.filter(x=>$('bike').value==='gravel'||!$('paved').checked||loose(x,1)<=.1);
-  best=clean.slice(0,3);$('msg').textContent=best.length?'':stopped?'Suche abgebrochen.':all.length?`Keine Variante ohne Schotter gefunden (mindestens ${Math.min(...all.map(x=>loose(x,1))).toFixed(1)} km). Verschiebe Start oder Ziel.`:'Keine Strecke gefunden. '+err.slice(0,200);
+  const road=$('bike').value!=='gravel'&&$('paved').checked;
+  if(road)all.sort((a,b)=>loose(a,1)-loose(b,1));
+  const clean=road?all.filter(x=>loose(x,1)<=.1):all;
+  best=(clean.length?clean:all).slice(0,3);
+  $('msg').textContent=best.length?(clean.length?'':'⚠️ Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.'):stopped?'Suche abgebrochen.':'Keine Strecke gefunden. '+err.slice(0,200);
   render();
 }
 $('go').onclick=async()=>{
@@ -244,12 +247,16 @@ $('go').onclick=async()=>{
   }
   const score=r=>(tk<Infinity?Math.abs(r.km-km)/km:0)+(th<Infinity?Math.abs(r.hm-hm)/Math.max(hm,200):0)+($('avoid').checked?overlap(r.pts):0);
   all.sort((a,b)=>score(a)-score(b));
-  const ok=all.filter(fits);
+  let ok=all.filter(fits),gravelNote='';
+  if(!ok.length){
+    ok=all.filter(r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk).sort((a,b)=>loose(a,1)-loose(b,1));
+    if(ok.length)gravelNote='⚠️ Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.';
+  }
   best=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
   const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';if(ab)return;
   const miss=r=>Math.abs(r.km-km)/tk+Math.abs(r.hm-hm)/th;
   const near=all.length&&all.reduce((a,b)=>miss(a)<miss(b)?a:b);
-  $('msg').textContent=best.length?'':stopped?'Suche abgebrochen.':near?`Keine Runde innerhalb deiner Toleranzen gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm, ${loose(near,1).toFixed(1)} km Schotter.`:'Keine Route gefunden. '+err.slice(0,200);
+  $('msg').textContent=best.length?gravelNote:stopped?'Suche abgebrochen.':near?`Keine Runde innerhalb deiner Toleranzen gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm, ${loose(near,1).toFixed(1)} km Schotter.`:'Keine Route gefunden. '+err.slice(0,200);
   render();
 
 };
