@@ -80,6 +80,9 @@ body{background:transparent}
 .adr button{width:auto;margin:0}
 #hit{margin:6px 4px 0;font-size:13px;color:var(--mut)}
 #hit:empty{display:none}
+.leaflet-control-layers-expanded{color:#111}
+.leaflet-control-layers label{margin:0;padding:6px 2px;color:#111;font-size:15px}
+.leaflet-control-layers input[type=radio]{-webkit-appearance:auto;appearance:auto;display:inline;width:auto;height:auto;margin:0 8px 0 0}
 </style>
 </head>
 <body>
@@ -141,7 +144,15 @@ const $=id=>document.getElementById(id);
 let start=null,line,best=[],sel;
 try{const s=JSON.parse(localStorage.rt);start=s.start;$('km').value=s.km;$('hm').value=s.hm}catch(e){}
 const map=L.map('map').setView(start||[51.2,10.4],start?11:5);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+const maps={
+  'Standard':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}),
+  'Radkarte':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{attribution:'CyclOSM · © OpenStreetMap',maxZoom:19}),
+  'Satellit':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:19})
+};
+let view='Standard';try{if(maps[localStorage.rtMap])view=localStorage.rtMap}catch(e){}
+maps[view].addTo(map);
+L.control.layers(maps,null,{position:'topright'}).addTo(map);
+map.on('baselayerchange',e=>{try{localStorage.rtMap=e.name}catch(x){}});
 const mark=p=>L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#e5484d',fillOpacity:1}).bindTooltip('Start',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);
 const others=L.layerGroup().addTo(map);
 let pin=start&&mark(start);
