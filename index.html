@@ -83,6 +83,9 @@ body{background:transparent}
 .leaflet-control-layers-expanded{color:#111}
 .leaflet-control-layers label{margin:0;padding:6px 2px;color:#111;font-size:15px}
 .leaflet-control-layers input[type=radio]{-webkit-appearance:auto;appearance:auto;display:inline;width:auto;height:auto;margin:0 8px 0 0}
+.handle{background:#fff;border:5px solid var(--acc);border-radius:50%;box-shadow:0 1px 6px #0009}
+#ebar{margin-top:10px}
+#ehint{margin:0 4px;font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -90,6 +93,8 @@ body{background:transparent}
 <h1><img src="icon.png" alt="">Rundtour</h1>
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
+<button id="edit" class="sec" hidden>Route anpassen</button>
+<div id="ebar" hidden><div class="seg"><button id="undo">Rückgängig</button><button id="done" class="on">Fertig</button></div><p id="ehint" aria-live="polite"></p></div>
 <div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec"><svg class="i"><use href="#i-swap"/></svg>Start und Ziel tauschen</button></div>
 <div class="adr ab"><input id="adr" type="search" placeholder="Adresse oder Ort eingeben" enterkeyhint="search" autocomplete="street-address" aria-label="Adresse"><button id="find">Suchen</button></div>
 <p id="hit" class="ab" aria-live="polite"></p>
@@ -159,6 +164,7 @@ let pin=start&&mark(start);
 const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=mark(p);$('msg').textContent=''};
 map.on('click',e=>{
   const p=[e.latlng.lat,e.latlng.lng];
+  if(edit){addVia(p);return}
   if(ab&&pick==='B'){setDest(p);return}
   setStart(p);if(ab)setPick('B');weather();
 });
@@ -201,9 +207,9 @@ function trim(p){
   }
   return out;
 }
-async function route(radius,dir,alt){
+async function route(radius,dir,alt,via){
   const prof=$('bike').value==='gravel'?'gravel':$('prf').value;
-  const u=alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
+  const u=via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=0&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
   const r=await fetch(u,{signal:ctl?.signal});
   if(!r.ok)throw Error(await r.text());
   const f=(await r.json()).features[0];
@@ -214,22 +220,22 @@ async function route(radius,dir,alt){
     at+=m[dd]/1000;const flag=surf(m[t]||'');
     while(i<raw.length&&done<=at+.005){raw[i][3]=flag;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
   }
-  const pts=alt!=null?raw:trim(raw);
+  const pts=alt!=null||via?raw:trim(raw);
   return{km:Math.max(0,f.properties['track-length']/1000-(lenKm(raw)-lenKm(pts))),hm:Math.max(0,Math.round(+f.properties['filtered ascend']-(climb(raw)-climb(pts)))),pts,dir,radius};
 }
 
-function render(){
+function render(at=0){
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
     e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
     e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
   });
-  if(best.length)show(0);
+  if(best.length)show(at);
 }
 let dest=null,destPin=null,ab=false,pick='A';
 const setDest=p=>{dest=p;if(destPin)destPin.setLatLng(p);else destPin=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#30a46c',fillOpacity:1}).bindTooltip('Ziel',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);$('msg').textContent=''};
 function setPick(x){pick=x;$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
-function reset(){best=[];sel=null;marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
+function reset(){best=[];sel=null;stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
 function setMode(x){
   if(ctl)ctl.abort();
   ab=x;reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
@@ -266,7 +272,7 @@ $('go').onclick=async()=>{
   try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
   ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
-  sel=null;others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
+  sel=null;stopEdit();others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
@@ -336,7 +342,63 @@ function wind(){
   $('windinfo').textContent=`Wind auf der Strecke\nGegenwind ${km(sum.head)} km · Rückenwind ${km(sum.tail)} km · Seite ${km(sum.side)} km\nGegenwind 1. Hälfte ${Math.round(sum.head[0])} km, 2. Hälfte ${Math.round(sum.head[1])} km`;
   layer.eachLayer?.(l=>l.bringToFront?.());
 }
+let edit=null;
+const handles=L.layerGroup().addTo(map);
+function nearest(pts,p){let k=0,m=Infinity;pts.forEach((x,i)=>{const d=km2(x,[p[1],p[0]]);if(d<m){m=d;k=i}});return k}
+function drawHandles(){
+  handles.clearLayers();
+  edit.via.forEach((p,i)=>{
+    const h=L.marker(p,{draggable:true,icon:L.divIcon({className:'handle',iconSize:[28,28]})}).addTo(handles);
+    h.on('dragend',()=>{const ll=h.getLatLng(),v=edit.via.slice();v[i]=[ll.lat,ll.lng];recalc(v)});
+    h.on('click',()=>recalc(edit.via.filter((x,j)=>j!==i)));
+  });
+}
+function startEdit(){
+  if(!sel)return;
+  const q=resample(sel.pts),total=q[q.length-1][3],n=Math.max(3,Math.min(8,Math.round(total/8)));
+  const via=[...Array(n)].map((x,i)=>{const p=q.find(y=>y[3]>=total*(i+1)/(n+1));return[p[1],p[0]]});
+  edit={route:sel,via,undo:[],busy:false};
+  $('edit').hidden=true;$('ebar').hidden=false;
+  $('ehint').textContent='Punkt ziehen, um die Route zu verlegen. Antippen entfernt ihn, Tippen auf die Karte setzt einen neuen.';
+  drawHandles();
+}
+function stopEdit(){edit=null;handles.clearLayers();$('ebar').hidden=true;$('edit').hidden=!sel}
+function replaceRoute(route){
+  const i=best.indexOf(edit.route);
+  best[i]=route;edit.route=route;
+  $('list').innerHTML='';render(i);
+}
+async function recalc(via){
+  if(!edit||edit.busy){if(edit)drawHandles();return}
+  const me=edit,old={route:me.route,via:me.via};
+  me.busy=true;me.via=via;drawHandles();$('ehint').textContent='Berechne neu …';
+  try{
+    const a=me.route.pts[0],b=me.route.pts[me.route.pts.length-1];
+    const next=await route(0,me.route.dir,null,[[a[1],a[0]],...via,[b[1],b[0]]]);
+    if(edit!==me)return;
+    me.undo.push(old);replaceRoute(next);
+    $('ehint').textContent=`Neu: ${next.km.toFixed(1)} km · ${next.hm} hm · ${loose(next,1).toFixed(1)} km Schotter`;
+  }catch(e){
+    if(edit!==me)return;
+    me.via=old.via;$('ehint').textContent='Dorthin ging keine Route. Zieh den Punkt näher an eine Straße.';
+  }
+  me.busy=false;drawHandles();
+}
+function addVia(p){
+  const pts=edit.route.pts,k=nearest(pts,p),v=edit.via.slice();
+  let i=v.findIndex(x=>nearest(pts,x)>k);if(i<0)i=v.length;
+  v.splice(i,0,p);recalc(v);
+}
+$('edit').onclick=startEdit;
+$('done').onclick=stopEdit;
+$('undo').onclick=()=>{
+  if(!edit||edit.busy)return;
+  const last=edit.undo.pop();
+  if(!last){$('ehint').textContent='Nichts rückgängig zu machen.';return}
+  edit.via=last.via;replaceRoute(last.route);drawHandles();$('ehint').textContent='Letzte Änderung zurückgenommen.';
+};
 function show(i){
+  if(edit&&best[i]!==edit.route)stopEdit();
   marks=[];
   sel=best[i];
   [...$('list').children].forEach((e,j)=>e.classList.toggle('on',i===j));
@@ -344,9 +406,9 @@ function show(i){
   others.clearLayers();
   best.forEach((o,j)=>{if(j!==i)L.polyline(o.pts.map(p=>[p[1],p[0]]),{color:'#888',weight:4,opacity:.7}).on('click',ev=>{L.DomEvent.stopPropagation(ev);show(j)}).addTo(others)});
   line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
-  map.fitBounds(line.getBounds(),{padding:[20,20]});
+  if(!edit)map.fitBounds(line.getBounds(),{padding:[20,20]});
   profile();climbs();wind();
-  $('gpx').hidden=$('save').hidden=false;
+  $('gpx').hidden=$('save').hidden=false;$('edit').hidden=!!edit;
   intervals(sel);
 }
 
