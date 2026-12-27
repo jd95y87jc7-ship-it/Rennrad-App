@@ -53,23 +53,30 @@ progress{width:100%;accent-color:var(--acc)}
 #days div{cursor:pointer}
 #windinfo,#climbs{white-space:pre-line;line-height:1.7}
 [hidden]{display:none!important}
+.seg{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin:0 0 10px}
+.seg button{margin:0;padding:9px;background:none;color:var(--fg)}
+.seg button.on{background:var(--acc);color:#fff}
+#abbar{margin-top:10px}
+body:not(.abmode) .ab,body.abmode .loop{display:none!important}
 </style>
 </head>
 <body>
 <h1>🚴 Rundtour</h1>
+<div class="seg"><button id="mLoop" class="on">🔁 Rundtour</button><button id="mAB">➡️ A nach B</button></div>
 <div id="map"></div>
+<div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec">⇅ Start und Ziel tauschen</button></div>
 <button id="loc" class="sec">📍 Mein Standort als Start</button>
 <label style="text-align:center;margin-top:4px">oder Startpunkt auf der Karte antippen</label>
 <div class="card g">
 <label style="grid-column:1/-1">Rad<select id="bike"><option value="road">🚴 Rennrad</option><option value="gravel">🪨 Gravel</option></select></label>
-<label>Länge (km)<input id="km" type="number" inputmode="numeric" value="60" min="15" max="200"></label>
-<label>Höhenmeter<input id="hm" type="number" inputmode="numeric" value="600" min="0"></label>
+<label class="loop">Länge (km)<input id="km" type="number" inputmode="numeric" value="60" min="15" max="200"></label>
+<label class="loop">Höhenmeter<input id="hm" type="number" inputmode="numeric" value="600" min="0"></label>
 
-<label>Toleranz Länge<select id="tk"><option value="2">±2 km</option><option value="5" selected>±5 km</option><option value="10">±10 km</option><option value="20">±20 km</option><option value="x">Länge egal</option></select></label>
-<label>Toleranz Höhe<select id="th"><option value="50">±50 hm</option><option value="100" selected>±100 hm</option><option value="200">±200 hm</option><option value="400">±400 hm</option><option value="x">Höhe egal</option></select></label>
+<label class="loop">Toleranz Länge<select id="tk"><option value="2">±2 km</option><option value="5" selected>±5 km</option><option value="10">±10 km</option><option value="20">±20 km</option><option value="x">Länge egal</option></select></label>
+<label class="loop">Toleranz Höhe<select id="th"><option value="50">±50 hm</option><option value="100" selected>±100 hm</option><option value="200">±200 hm</option><option value="400">±400 hm</option><option value="x">Höhe egal</option></select></label>
 <label>Startdatum<input id="dat" type="date"></label>
 <label>Startzeit<input id="tm" type="time"></label>
-<label style="grid-column:1/-1">Richtung<select id="dir"><option value="">egal</option><option value="0">Norden</option><option value="45">Nordost</option><option value="90">Osten</option><option value="135">Südost</option><option value="180">Süden</option><option value="225">Südwest</option><option value="270">Westen</option><option value="315">Nordwest</option></select></label>
+<label class="loop" style="grid-column:1/-1">Richtung<select id="dir"><option value="">egal</option><option value="0">Norden</option><option value="45">Nordost</option><option value="90">Osten</option><option value="135">Südost</option><option value="180">Süden</option><option value="225">Südwest</option><option value="270">Westen</option><option value="315">Nordwest</option></select></label>
 </div>
 <details><summary>⚡ Intervalle</summary>
 <div class="g" style="margin-top:10px">
@@ -85,7 +92,7 @@ progress{width:100%;accent-color:var(--acc)}
 <label>Verkehr<select id="prf"><option value="fastbike-lowtraffic">wenig</option><option value="fastbike-verylowtraffic">sehr wenig</option><option value="fastbike">egal (schnell)</option></select></label>
 <label>Ø Tempo für Ankunft (km/h)<input id="v" type="number" value="27"></label>
 </div>
-<label><input type="checkbox" id="wind" checked>Gegen den Wind starten (Richtung „egal“)</label>
+<label class="loop"><input type="checkbox" id="wind" checked>Gegen den Wind starten (Richtung „egal“)</label>
 <label id="pavedbox"><input type="checkbox" id="paved" checked>Rennrad: Runden mit Schotter aussortieren</label>
 <label><input type="checkbox" id="avoid">Gespeicherte Strecken meiden</label>
 </details>
@@ -113,7 +120,11 @@ const mark=p=>L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#e548
 const others=L.layerGroup().addTo(map);
 let pin=start&&mark(start);
 const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=mark(p);$('msg').textContent=''};
-map.on('click',e=>{setStart([e.latlng.lat,e.latlng.lng]);weather()});
+map.on('click',e=>{
+  const p=[e.latlng.lat,e.latlng.lng];
+  if(ab&&pick==='B'){setDest(p);return}
+  setStart(p);if(ab)setPick('B');weather();
+});
 $('loc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{setStart([p.coords.latitude,p.coords.longitude]);map.setView(start,12);weather()},()=>$('msg').textContent='Standort nicht verfügbar.');
 const d=new Date(Date.now()+36e5-new Date().getTimezoneOffset()*6e4);
 if(d.getUTCHours()<8||d.getUTCHours()>14){if(d.getUTCHours()>14)d.setUTCDate(d.getUTCDate()+1);d.setUTCHours(10)}
@@ -132,7 +143,7 @@ const surf=t=>/surface=(unpaved|gravel|fine_gravel|compacted|dirt|ground|earth|g
 const loose=(r,k)=>r.pts.reduce((a,p,i)=>i&&p[3]===k?a+km2(r.pts[i-1],p):a,0);
 
 const tol=id=>$(id).value==='x'?Infinity:+$(id).value;
-const targetKm=()=>tol('tk')<Infinity?+$('km').value:tol('th')<Infinity?Math.min(150,Math.max(20,$('hm').value/10)):60;
+const targetKm=()=>ab&&start&&dest?km2([start[1],start[0]],[dest[1],dest[0]])*1.3:tol('tk')<Infinity?+$('km').value:tol('th')<Infinity?Math.min(150,Math.max(20,$('hm').value/10)):60;
 $('tk').onchange=()=>{$('km').disabled=$('tk').value==='x'};
 $('th').onchange=()=>{$('hm').disabled=$('th').value==='x'};
 let ctl=null;
@@ -153,8 +164,9 @@ function trim(p){
   }
   return out;
 }
-async function route(radius,dir){
-  const u=`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
+async function route(radius,dir,alt){
+  const prof=$('bike').value==='gravel'?'gravel':$('prf').value;
+  const u=alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
   const r=await fetch(u,{signal:ctl?.signal});
   if(!r.ok)throw Error(await r.text());
   const f=(await r.json()).features[0];
@@ -165,12 +177,49 @@ async function route(radius,dir){
     at+=m[dd]/1000;const flag=surf(m[t]||'');
     while(i<raw.length&&done<=at+.005){raw[i][3]=flag;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
   }
-  const pts=trim(raw);
+  const pts=alt!=null?raw:trim(raw);
   return{km:Math.max(0,f.properties['track-length']/1000-(lenKm(raw)-lenKm(pts))),hm:Math.max(0,Math.round(+f.properties['filtered ascend']-(climb(raw)-climb(pts)))),pts,dir,radius};
 }
 
+function render(){
+  best.forEach((r,i)=>{
+    const e=document.createElement('div');e.className='r';
+    e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
+    e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
+  });
+  if(best.length)show(0);
+}
+let dest=null,destPin=null,ab=false,pick='A';
+const setDest=p=>{dest=p;if(destPin)destPin.setLatLng(p);else destPin=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#30a46c',fillOpacity:1}).bindTooltip('Ziel',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);$('msg').textContent=''};
+function setPick(x){pick=x;$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
+function reset(){best=[];sel=null;marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
+function setMode(x){
+  if(ctl)ctl.abort();
+  ab=x;reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
+  if(destPin){if(x)destPin.addTo(map);else destPin.remove()}
+  setPick(x&&start?'B':'A');weather();
+}
+$('mLoop').onclick=()=>setMode(false);$('mAB').onclick=()=>setMode(true);
+$('pA').onclick=()=>setPick('A');$('pB').onclick=()=>setPick('B');
+$('swap').onclick=()=>{if(!start||!dest)return;const a=start;setStart(dest);setDest(a);reset();weather()};
+async function goAB(){
+  if(!start||!dest){$('msg').textContent='Bitte Start und Ziel auf der Karte wählen.';$('msg').scrollIntoView({behavior:'smooth'});return}
+  reset();ctl=new AbortController();const me=ctl;$('go').textContent='Abbrechen';$('go').className='stop';
+  const all=[];let err='';
+  for(const alt of [0,1,2,3]){
+    if(me.signal.aborted)break;
+    $('msg').textContent=`Suche Variante ${alt+1} von 4 …`;
+    try{const x=await route(0,null,alt);if(!all.some(o=>Math.abs(o.km-x.km)<.2&&Math.abs(o.hm-x.hm)<10))all.push(x)}catch(e){err=e.message}
+  }
+  const stopped=me.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';
+  if(!ab)return;
+  const clean=all.filter(x=>$('bike').value==='gravel'||!$('paved').checked||loose(x,1)<=.1);
+  best=clean.slice(0,3);$('msg').textContent=best.length?'':stopped?'Suche abgebrochen.':all.length?`Keine Variante ohne Schotter gefunden (mindestens ${Math.min(...all.map(x=>loose(x,1))).toFixed(1)} km). Verschiebe Start oder Ziel.`:'Keine Strecke gefunden. '+err.slice(0,200);
+  render();
+}
 $('go').onclick=async()=>{
   if(ctl){ctl.abort();return}
+  if(ab)return goAB();
   if(!start){$('msg').textContent='Bitte zuerst einen Start wählen: Standort-Knopf oder auf die Karte tippen.';$('msg').scrollIntoView({behavior:'smooth'});return}
   const km=targetKm(),hm=+$('hm').value,tk=tol('tk'),th=tol('th');
   if(!(km>=15&&km<=200)){$('msg').textContent='Bitte 15 bis 200 km eingeben.';return}
@@ -183,7 +232,7 @@ $('go').onclick=async()=>{
   const w=await weather();
   const dirs=v===''&&$('wind').checked&&w!=null?[0,-30,30,-60,60].map(o=>Math.round(w+o+360)%360):v===''?[0,60,120,180,240,300]:[0,-25,25,-50,50].map(o=>(+v+o+360)%360);
   const all=[];let err='';
-  const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk&&($('bike').value==='gravel'||!$('paved').checked||loose(r,1)<=.5);
+  const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk&&($('bike').value==='gravel'||!$('paved').checked||loose(r,1)<=.1);
   for(const [i,dir] of dirs.entries()){
     if(ctl.signal.aborted)break;
     if(new Set(all.filter(fits).map(q=>q.dir)).size>=3)break;
@@ -197,16 +246,12 @@ $('go').onclick=async()=>{
   all.sort((a,b)=>score(a)-score(b));
   const ok=all.filter(fits);
   best=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
-  const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';
+  const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';if(ab)return;
   const miss=r=>Math.abs(r.km-km)/tk+Math.abs(r.hm-hm)/th;
   const near=all.length&&all.reduce((a,b)=>miss(a)<miss(b)?a:b);
   $('msg').textContent=best.length?'':stopped?'Suche abgebrochen.':near?`Keine Runde innerhalb deiner Toleranzen gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm, ${loose(near,1).toFixed(1)} km Schotter.`:'Keine Route gefunden. '+err.slice(0,200);
-  best.forEach((r,i)=>{
-    const e=document.createElement('div');e.className='r';
-    e.innerHTML=`<small>Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
-    e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
-  });
-  if(best.length)show(0);
+  render();
+
 };
 
 function profile(){
