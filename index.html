@@ -58,17 +58,36 @@ progress{width:100%;accent-color:var(--acc)}
 .seg button.on{background:var(--acc);color:#fff}
 #abbar{margin-top:10px}
 body:not(.abmode) .ab,body.abmode .loop{display:none!important}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:8px}
+#days .i{width:14px;height:14px;margin-right:2px;vertical-align:-2px}
+h1{display:flex;align-items:center;gap:10px}
+h1 img{width:36px;height:36px;border-radius:9px}
+summary{list-style:none;display:flex;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(225deg)}
+.seg.bikes{background:var(--bg);margin:0}
+html{background:var(--bg);min-height:100%}
+html::before{content:"";position:fixed;inset:0 0 auto;height:100lvh;z-index:-2;background:linear-gradient(var(--top),var(--bg) 70%)}
+html::after{content:"";position:fixed;inset:0 0 auto;height:560px;z-index:-1;pointer-events:none;opacity:.22;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 560'%3E%3Cpath fill='none' stroke='%237d8fb3' stroke-width='1' d='M360 57Q362 60 363 63Q364 67 361 70Q359 73 355 74Q350 75 346 75Q342 75 339 77Q336 78 333 80Q330 83 326 84Q321 85 317 83Q313 82 311 79Q308 77 306 74Q303 71 302 69Q301 66 301 63Q302 60 304 58Q306 55 306 53Q307 50 307 47Q308 43 310 40Q312 36 316 36Q321 35 325 36Q330 38 333 39Q337 41 340 42Q343 43 347 44Q350 45 353 47Q355 49 357 52Q359 54 360 57ZM388 54Q390 60 391 66Q391 72 387 78Q383 83 375 85Q367 88 360 88Q352 89 347 91Q342 94 336 98Q330 103 322 105Q313 107 306 104Q298 101 294 96Q289 91 286 86Q282 81 280 76Q277 71 278 65Q278 60 281 55Q283 51 285 46Q286 41 287 35Q288 28 292 22Q296 16 305 14Q313 13 322 16Q330 19 336 22Q342 26 348 27Q354 29 361 30Q368 31 374 35Q379 39 382 44Q385 49 388 54ZM415 52Q417 60 418 69Q418 78 412 85Q406 93 395 97Q384 100 373 101Q363 102 355 106Q348 110 339 117Q330 124 317 127Q305 130 294 126Q283 121 277 113Q271 104 267 97Q263 89 259 82Q255 75 254 68Q253 60 256 53Q259 46 262 39Q264 31 266 22Q268 13 274 4Q281 -4 293 -6Q305 -9 318 -4Q330 1 339 6Q347 12 356 13Q365 15 376 16Q387 17 396 22Q405 28 409 35Q413 43 415 52ZM443 49Q444 60 443 71Q442 82 435 92Q427 102 414 107Q400 113 387 115Q374 117 364 122Q354 127 342 137Q330 146 313 150Q296 154 282 147Q268 141 261 129Q254 117 249 107Q245 97 239 88Q234 79 231 70Q228 60 231 50Q233 41 237 31Q240 21 244 10Q247 -2 256 -13Q266 -24 282 -26Q298 -29 314 -23Q330 -16 341 -9Q352 -3 364 -1Q376 1 391 2Q406 3 419 9Q432 16 437 27Q443 37 443 49ZM471 46Q470 60 467 73Q464 87 456 99Q447 111 432 118Q417 125 401 128Q385 132 373 139Q361 146 345 157Q330 168 309 173Q288 178 270 169Q253 161 245 145Q237 130 233 117Q228 104 221 94Q214 83 208 72Q202 60 204 47Q205 35 210 23Q215 10 221 -3Q227 -17 239 -30Q251 -42 271 -45Q291 -49 311 -41Q330 -33 344 -25Q357 -16 372 -15Q387 -14 407 -13Q427 -12 444 -4Q461 3 466 17Q472 31 471 46ZM499 43Q495 60 490 75Q484 91 475 105Q466 119 450 128Q434 138 416 143Q398 148 383 157Q367 165 349 178Q330 190 305 196Q280 201 259 190Q238 180 230 161Q221 141 217 126Q213 111 203 99Q194 87 184 74Q175 60 175 44Q175 29 182 14Q189 -1 198 -16Q207 -32 223 -46Q238 -60 261 -63Q285 -67 307 -58Q330 -50 346 -40Q362 -31 380 -30Q398 -28 423 -28Q448 -28 469 -19Q490 -9 496 8Q503 25 499 43ZM526 40Q518 60 510 77Q502 95 493 111Q484 127 468 139Q452 151 432 159Q412 166 393 176Q375 185 352 199Q330 213 301 218Q272 224 248 211Q224 198 215 175Q206 153 202 135Q198 117 186 104Q174 91 160 76Q146 60 145 41Q143 22 153 5Q162 -13 175 -29Q188 -46 207 -61Q226 -76 252 -80Q279 -84 304 -75Q330 -66 349 -56Q368 -46 389 -45Q410 -44 440 -44Q469 -44 495 -33Q520 -22 526 -2Q533 19 526 40ZM551 37Q540 60 529 79Q519 98 510 116Q501 134 486 150Q470 165 448 175Q427 186 405 196Q383 207 356 221Q330 235 297 240Q264 245 237 230Q211 215 201 189Q192 164 187 144Q183 124 168 110Q153 96 135 78Q116 60 113 38Q109 16 122 -5Q134 -25 152 -42Q170 -60 192 -75Q215 -90 244 -95Q273 -100 301 -92Q330 -83 352 -73Q374 -62 398 -61Q423 -60 457 -61Q492 -61 521 -48Q550 -35 556 -11Q563 13 551 37ZM576 34Q561 60 547 80Q534 101 526 121Q518 142 504 161Q490 180 466 193Q443 207 417 218Q391 230 360 243Q330 257 293 261Q257 265 228 248Q198 231 188 203Q177 174 173 152Q168 130 150 115Q131 100 108 80Q85 60 79 34Q74 9 90 -14Q106 -37 130 -55Q153 -73 179 -88Q205 -103 236 -109Q267 -115 299 -108Q330 -100 355 -90Q380 -80 408 -79Q436 -78 475 -78Q514 -78 547 -63Q580 -48 586 -20Q591 7 576 34ZM599 31Q580 60 564 82Q548 104 542 126Q536 149 523 172Q511 196 486 212Q460 229 430 241Q399 253 365 265Q330 277 290 280Q250 283 219 264Q187 246 175 216Q163 185 157 161Q151 137 130 121Q109 104 80 82Q52 60 45 31Q38 1 58 -24Q78 -49 108 -67Q137 -84 167 -99Q196 -114 229 -121Q262 -129 296 -124Q330 -119 359 -109Q387 -100 419 -98Q451 -97 494 -96Q536 -95 573 -78Q609 -61 614 -29Q619 2 599 31ZM622 28Q599 60 580 83Q562 107 557 132Q553 157 543 184Q533 212 506 233Q479 253 443 265Q408 277 369 287Q330 297 287 298Q245 299 210 279Q176 260 162 228Q149 196 141 171Q134 145 109 127Q84 109 51 85Q19 60 10 27Q2 -6 26 -33Q51 -61 87 -78Q123 -95 156 -109Q189 -124 223 -133Q258 -143 294 -141Q330 -138 362 -130Q395 -121 430 -119Q466 -117 512 -114Q559 -111 597 -92Q636 -72 640 -38Q645 -3 622 28ZM30 397Q28 400 26 402Q24 405 23 407Q23 410 22 413Q21 416 18 418Q16 420 12 421Q8 423 4 424Q0 424 -4 424Q-9 425 -12 423Q-16 421 -17 417Q-19 414 -20 411Q-20 409 -23 407Q-25 405 -29 403Q-32 400 -33 397Q-34 393 -32 390Q-29 387 -25 386Q-21 384 -18 383Q-14 381 -11 380Q-7 379 -4 379Q-0 379 3 380Q7 381 10 381Q14 382 19 382Q24 382 28 384Q32 386 32 390Q32 393 30 397ZM55 394Q50 400 47 404Q43 409 43 414Q43 419 42 424Q41 430 35 435Q30 439 23 441Q15 443 8 444Q0 445 -8 445Q-16 444 -22 441Q-29 437 -32 432Q-35 426 -37 421Q-39 417 -44 413Q-48 410 -55 405Q-62 400 -63 393Q-65 387 -60 382Q-54 377 -46 374Q-39 371 -32 369Q-26 366 -20 364Q-14 362 -7 361Q-0 361 7 362Q13 363 20 364Q27 365 36 366Q44 367 51 371Q58 375 59 381Q60 388 55 394ZM79 391Q72 400 67 406Q62 412 62 420Q63 427 62 436Q61 446 53 453Q46 460 34 462Q23 464 11 464Q0 464 -11 463Q-22 462 -32 458Q-41 453 -46 446Q-51 438 -55 432Q-58 425 -65 420Q-73 415 -82 407Q-92 400 -94 390Q-96 381 -88 373Q-79 366 -67 362Q-55 359 -46 356Q-36 353 -28 349Q-19 345 -10 343Q-0 341 10 342Q20 343 31 345Q41 347 53 349Q65 351 74 358Q84 364 85 373Q86 383 79 391ZM102 389Q94 400 88 408Q81 416 82 426Q84 436 83 449Q83 462 72 471Q62 481 46 483Q31 486 15 484Q0 482 -14 480Q-28 478 -40 473Q-53 468 -60 460Q-68 451 -74 443Q-79 434 -89 427Q-98 420 -110 410Q-122 400 -125 387Q-127 374 -115 365Q-104 355 -87 351Q-70 347 -58 344Q-46 341 -35 335Q-25 329 -13 325Q-0 320 14 321Q28 322 42 325Q55 328 70 332Q84 337 96 345Q108 353 109 366Q110 378 102 389ZM125 387Q115 400 109 410Q102 420 104 433Q105 446 105 462Q105 479 92 491Q79 503 59 505Q38 507 19 503Q0 499 -17 496Q-33 493 -48 488Q-64 483 -75 474Q-86 465 -94 455Q-102 444 -114 435Q-125 425 -139 413Q-153 400 -155 384Q-157 368 -142 357Q-127 345 -106 341Q-85 336 -70 333Q-55 329 -43 321Q-31 313 -16 305Q-0 298 18 298Q36 298 53 304Q70 309 87 316Q103 323 117 333Q130 344 132 358Q134 373 125 387ZM147 384Q138 400 131 412Q124 425 126 440Q128 456 128 476Q128 496 112 510Q96 525 71 526Q45 527 23 521Q0 515 -19 510Q-38 506 -56 501Q-75 497 -90 488Q-106 479 -117 467Q-128 455 -141 443Q-154 431 -168 415Q-182 400 -184 381Q-185 363 -167 349Q-149 336 -124 331Q-99 326 -81 322Q-64 317 -51 306Q-37 296 -19 285Q-0 275 23 274Q45 274 65 282Q85 289 103 299Q121 310 135 322Q149 335 152 352Q156 369 147 384ZM169 382Q162 400 155 415Q148 430 150 448Q153 466 152 490Q151 513 132 530Q113 547 83 547Q53 547 26 538Q0 529 -21 523Q-42 517 -64 514Q-86 512 -106 503Q-127 495 -141 481Q-156 467 -169 452Q-183 437 -196 418Q-210 400 -210 379Q-211 358 -190 342Q-170 327 -141 321Q-112 316 -93 310Q-73 305 -58 291Q-44 278 -22 264Q-0 250 27 249Q54 248 77 259Q100 270 118 284Q136 298 151 313Q166 328 171 346Q177 365 169 382Z'/%3E%3C/svg%3E") top center/cover no-repeat;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+body{background:transparent}
+:root{--top:#dfe7f3;--bg:#f7f8fb;--card:#ffffffd9}
+@media(prefers-color-scheme:dark){:root{--top:#101c33;--bg:#05070c;--card:#161d2bd9}}
+.card,details,.r,.seg,button.sec{box-shadow:inset 0 0 0 1px var(--line)}
+.seg.bikes{box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
 <body>
-<h1>🚴 Rundtour</h1>
-<div class="seg"><button id="mLoop" class="on">🔁 Rundtour</button><button id="mAB">➡️ A nach B</button></div>
+<svg style="display:none"><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
+<h1><img src="icon.png" alt="">Rundtour</h1>
+<div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
-<div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec">⇅ Start und Ziel tauschen</button></div>
-<button id="loc" class="sec">📍 Mein Standort als Start</button>
+<div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec"><svg class="i"><use href="#i-swap"/></svg>Start und Ziel tauschen</button></div>
+<button id="loc" class="sec"><svg class="i"><use href="#i-loc"/></svg>Mein Standort als Start</button>
 <label style="text-align:center;margin-top:4px">oder Startpunkt auf der Karte antippen</label>
 <div class="card g">
-<label style="grid-column:1/-1">Rad<select id="bike"><option value="road">🚴 Rennrad</option><option value="gravel">🪨 Gravel</option></select></label>
+<div class="seg bikes" style="grid-column:1/-1"><button id="bR"><svg class="i"><use href="#i-road"/></svg>Rennrad</button><button id="bG"><svg class="i"><use href="#i-gravel"/></svg>Gravel</button></div>
+<label hidden>Rad<select id="bike"><option value="road">Rennrad</option><option value="gravel">Gravel</option></select></label>
 <label class="loop">Länge (km)<input id="km" type="number" inputmode="numeric" value="60" min="15" max="200"></label>
 <label class="loop">Höhenmeter<input id="hm" type="number" inputmode="numeric" value="600" min="0"></label>
 
@@ -78,7 +97,7 @@ body:not(.abmode) .ab,body.abmode .loop{display:none!important}
 <label>Startzeit<input id="tm" type="time"></label>
 <label class="loop" style="grid-column:1/-1">Richtung<select id="dir"><option value="">egal</option><option value="0">Norden</option><option value="45">Nordost</option><option value="90">Osten</option><option value="135">Südost</option><option value="180">Süden</option><option value="225">Südwest</option><option value="270">Westen</option><option value="315">Nordwest</option></select></label>
 </div>
-<details><summary>⚡ Intervalle</summary>
+<details><summary><svg class="i"><use href="#i-bolt"/></svg>Intervalle</summary>
 <div class="g" style="margin-top:10px">
 <label>Anzahl (0 = aus)<input id="in" type="number" value="0" min="0" max="10"></label>
 <label>Minuten je Intervall<input id="im" type="number" value="12"></label>
@@ -87,7 +106,7 @@ body:not(.abmode) .ab,body.abmode .loop{display:none!important}
 <label>Fahrer + Rad (kg)<input id="kg" type="number" inputmode="numeric" value="85"></label>
 <label style="grid-column:1/-1">Wo fahren?<select id="rep"><option value="0">Verschiedene Abschnitte</option><option value="1">Immer derselbe Anstieg</option></select></label>
 </div></details>
-<details><summary>⚙️ Optionen</summary>
+<details><summary><svg class="i"><use href="#i-sliders"/></svg>Optionen</summary>
 <div class="g" style="margin-top:10px">
 <label>Verkehr<select id="prf"><option value="fastbike-lowtraffic">wenig</option><option value="fastbike-verylowtraffic">sehr wenig</option><option value="fastbike">egal (schnell)</option></select></label>
 <label>Ø Tempo für Ankunft (km/h)<input id="v" type="number" value="27"></label>
@@ -106,8 +125,8 @@ body:not(.abmode) .ab,body.abmode .loop{display:none!important}
 <div id="windinfo" class="card"></div>
 <div id="climbs" class="card"></div>
 <button id="gpx" hidden>GPX teilen / speichern</button>
-<button id="save" class="sec" hidden>☆ Strecke merken</button>
-<details><summary>★ Gespeicherte Strecken</summary><div id="favs"></div><button id="exp" class="sec">Strecken exportieren</button><label>Strecken importieren<input id="imp" type="file" accept=".json,application/json"></label></details>
+<button id="save" class="sec" hidden><svg class="i"><use href="#i-mark"/></svg>Strecke merken</button>
+<details><summary><svg class="i"><use href="#i-mark"/></svg>Gespeicherte Strecken</summary><div id="favs"></div><button id="exp" class="sec">Strecken exportieren</button><label>Strecken importieren<input id="imp" type="file" accept=".json,application/json"></label></details>
 <div class="bar"><button id="go">Runden suchen</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -217,7 +236,7 @@ async function goAB(){
   if(road)all.sort((a,b)=>loose(a,1)-loose(b,1));
   const clean=road?all.filter(x=>loose(x,1)<=.1):all;
   best=(clean.length?clean:all).slice(0,3);
-  $('msg').textContent=best.length?(clean.length?'':'⚠️ Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.'):stopped?'Suche abgebrochen.':'Keine Strecke gefunden. '+err.slice(0,200);
+  $('msg').textContent=best.length?(clean.length?'':'Achtung: Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.'):stopped?'Suche abgebrochen.':'Keine Strecke gefunden. '+err.slice(0,200);
   render();
 }
 $('go').onclick=async()=>{
@@ -250,7 +269,7 @@ $('go').onclick=async()=>{
   let ok=all.filter(fits),gravelNote='';
   if(!ok.length){
     ok=all.filter(r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk).sort((a,b)=>loose(a,1)-loose(b,1));
-    if(ok.length)gravelNote='⚠️ Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.';
+    if(ok.length)gravelNote='Achtung: Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.';
   }
   best=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
   const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';if(ab)return;
@@ -283,7 +302,7 @@ function climbs(){
     if(p[2]<q[lo][2]&&hi===lo)lo=hi=i;
   });
   add(lo,hi);
-  $('climbs').textContent=out.length?'⛰️ Anstiege\n'+out.join('\n'):'⛰️ Keine nennenswerten Anstiege';
+  $('climbs').textContent=out.length?'Anstiege\n'+out.join('\n'):'Keine nennenswerten Anstiege';
 }
 function wind(){
   windLayer.clearLayers();$('windinfo').textContent='';
@@ -296,7 +315,7 @@ function wind(){
     sum[type][q[a][3]<total/2?0:1]+=q[b][3]-q[a][3];
   }
   const km=x=>Math.round(x[0]+x[1]);
-  $('windinfo').textContent=`💨 Wind auf der Strecke\nGegenwind ${km(sum.head)} km · Rückenwind ${km(sum.tail)} km · Seite ${km(sum.side)} km\nGegenwind 1. Hälfte ${Math.round(sum.head[0])} km, 2. Hälfte ${Math.round(sum.head[1])} km`;
+  $('windinfo').textContent=`Wind auf der Strecke\nGegenwind ${km(sum.head)} km · Rückenwind ${km(sum.tail)} km · Seite ${km(sum.side)} km\nGegenwind 1. Hälfte ${Math.round(sum.head[0])} km, 2. Hälfte ${Math.round(sum.head[1])} km`;
   layer.eachLayer?.(l=>l.bringToFront?.());
 }
 function show(i){
@@ -322,7 +341,7 @@ async function weather(){
     const pts=q.time.slice(first,first+4).map((x,n)=>(q.precipitation_probability_max[first+n]??100)+2*(q.wind_speed_10m_max[first+n]??50)),top=pts.indexOf(Math.min(...pts));
     if(first>=0)$('days').innerHTML=q.time.slice(first,first+4).map((day,n)=>{
       const k=first+n,val=(a,u)=>a[k]==null?'–':Math.round(a[k])+u,dir=q.wind_direction_10m_dominant[k];
-      return `<div data-d="${day}" class="${n===top?'best':''}"><small>${n===top?'Top':''}</small>${new Date(day+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}<b>${val(q.temperature_2m_max,'°')}</b>${val(q.temperature_2m_min,'°')}<br>💧 ${val(q.precipitation_probability_max,' %')}<br>💨 ${dir==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(dir/45)%8]} ${val(q.wind_speed_10m_max,'')}</div>`;
+      return `<div data-d="${day}" class="${n===top?'best':''}"><small>${n===top?'Top':''}</small>${new Date(day+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}<b>${val(q.temperature_2m_max,'°')}</b>${val(q.temperature_2m_min,'°')}<br><svg class="i"><use href="#i-drop"/></svg> ${val(q.precipitation_probability_max,' %')}<br><svg class="i"><use href="#i-wind"/></svg> ${dir==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(dir/45)%8]} ${val(q.wind_speed_10m_max,'')}</div>`;
     }).join('');
     const h=j.hourly,i=h.time.indexOf(when().slice(0,13)+':00');
     if(i<0){$('wx').textContent='Für diese Zeit gibt es keine Vorhersage.';return null}
@@ -331,7 +350,7 @@ async function weather(){
     const end=Math.min(h.time.length-1,i+Math.ceil(dur));
     let t=`Start: ${at(i)}\nAnkunft: ${at(end)}`;
     const day=j.daily.time.indexOf(when().slice(0,10)),set=j.daily.sunset[day];
-    if(set&&new Date(when()).getTime()+dur*36e5>new Date(set).getTime()-18e5)t+=`\n⚠️ Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.`;
+    if(set&&new Date(when()).getTime()+dur*36e5>new Date(set).getTime()-18e5)t+=`\nAchtung: Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.`;
     $('wx').textContent=t;
     wx={h,i};wind();
     return h.wind_direction_10m[i];
@@ -437,9 +456,12 @@ $('imp').onchange=async()=>{
   $('imp').value='';
 };
 $('days').onclick=e=>{const c=e.target.closest('[data-d]');if(c){$('dat').value=c.dataset.d;weather()}};
+function bikeButtons(){$('bR').className=$('bike').value==='road'?'on':'';$('bG').className=$('bike').value==='gravel'?'on':''}
+for(const [id,v] of [['bR','road'],['bG','gravel']])$(id).onclick=()=>{$('bike').value=v;$('bike').dispatchEvent(new Event('change',{bubbles:true}));bikeButtons()};
 const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep'];
 try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
 $('prf').disabled=$('pavedbox').hidden=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
+bikeButtons();
 document.addEventListener('change',e=>{
   try{localStorage.rtS=JSON.stringify(Object.fromEntries(KEEP.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])))}catch(x){}
   if(sel&&['in','im','ip','pw','kg','rep'].includes(e.target.id))intervals(sel);
