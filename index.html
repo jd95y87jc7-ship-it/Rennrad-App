@@ -75,6 +75,11 @@ body{background:transparent}
 @media(prefers-color-scheme:dark){:root{--top:#101c33;--bg:#05070c;--card:#161d2bd9}}
 .card,details,.r,.seg,button.sec{box-shadow:inset 0 0 0 1px var(--line)}
 .seg.bikes{box-shadow:inset 0 0 0 1px var(--line)}
+.adr{display:flex;gap:8px;margin-top:10px;align-items:center}
+.adr input{flex:1;margin:0;background:var(--card)}
+.adr button{width:auto;margin:0}
+#hit{margin:6px 4px 0;font-size:13px;color:var(--mut)}
+#hit:empty{display:none}
 </style>
 </head>
 <body>
@@ -83,6 +88,8 @@ body{background:transparent}
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
 <div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec"><svg class="i"><use href="#i-swap"/></svg>Start und Ziel tauschen</button></div>
+<div class="adr ab"><input id="adr" type="search" placeholder="Adresse oder Ort eingeben" enterkeyhint="search" autocomplete="street-address" aria-label="Adresse"><button id="find">Suchen</button></div>
+<p id="hit" class="ab" aria-live="polite"></p>
 <button id="loc" class="sec"><svg class="i"><use href="#i-loc"/></svg>Mein Standort als Start</button>
 <label style="text-align:center;margin-top:4px">oder Startpunkt auf der Karte antippen</label>
 <div class="card g">
@@ -458,6 +465,25 @@ $('imp').onchange=async()=>{
 $('days').onclick=e=>{const c=e.target.closest('[data-d]');if(c){$('dat').value=c.dataset.d;weather()}};
 function bikeButtons(){$('bR').className=$('bike').value==='road'?'on':'';$('bG').className=$('bike').value==='gravel'?'on':''}
 for(const [id,v] of [['bR','road'],['bG','gravel']])$(id).onclick=()=>{$('bike').value=v;$('bike').dispatchEvent(new Event('change',{bubbles:true}));bikeButtons()};
+async function findAddress(){
+  const text=$('adr').value.trim();if(!text)return;
+  const goal=ab&&pick==='B';
+  $('hit').textContent='Suche Adresse …';
+  try{
+    const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q=${encodeURIComponent(text)}`);
+    if(!res.ok)throw Error();
+    const x=(await res.json())[0];
+    if(!x){$('hit').textContent='Nichts gefunden. Versuch es mit Straße, Hausnummer und Ort.';return}
+    const p=[+x.lat,+x.lon];
+    if(goal)setDest(p);else{setStart(p);if(ab)setPick('B')}
+    map.setView(p,13);
+    $('hit').textContent=`${goal?'Ziel':'Start'}: ${x.display_name}`;
+    $('adr').value='';$('adr').blur?.();
+    if(!goal)weather();
+  }catch(e){$('hit').textContent='Adresssuche nicht erreichbar.'}
+}
+$('find').onclick=findAddress;
+$('adr').onkeydown=e=>{if(e.key==='Enter')findAddress()};
 const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep'];
 try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
 $('prf').disabled=$('pavedbox').hidden=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
