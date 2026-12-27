@@ -86,14 +86,22 @@ body{background:transparent}
 .handle{background:#fff;border:5px solid var(--acc);border-radius:50%;box-shadow:0 1px 6px #0009}
 #ebar{margin-top:10px}
 #ehint{margin:0 4px;font-size:13px;color:var(--mut)}
+.cafe{background:#fff;color:#7a4a21;border-radius:50%;box-shadow:0 1px 5px #0008;display:flex;align-items:center;justify-content:center}
+.cafe .i{margin:0}
+#cafeinfo{margin:6px 4px 0;font-size:13px;color:var(--mut)}
+#cafeinfo:empty{display:none}
+.seg.nav{margin:10px 0 0}
+#days{margin-top:6px}
 </style>
 </head>
 <body>
-<svg style="display:none"><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
+<svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
 <h1><img src="icon.png" alt="">Rundtour</h1>
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
 <button id="edit" class="sec" hidden>Route anpassen</button>
+<button id="cafe" class="sec"><svg class="i"><use href="#i-cafe"/></svg>Cafés anzeigen</button>
+<p id="cafeinfo" aria-live="polite"></p>
 <div id="ebar" hidden><div class="seg"><button id="undo">Rückgängig</button><button id="done" class="on">Fertig</button></div><p id="ehint" aria-live="polite"></p></div>
 <div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec"><svg class="i"><use href="#i-swap"/></svg>Start und Ziel tauschen</button></div>
 <div class="adr ab"><input id="adr" type="search" placeholder="Adresse oder Ort eingeben" enterkeyhint="search" autocomplete="street-address" aria-label="Adresse"><button id="find">Suchen</button></div>
@@ -128,10 +136,12 @@ body{background:transparent}
 </div>
 <label class="loop"><input type="checkbox" id="wind" checked>Gegen den Wind starten (Richtung „egal“)</label>
 <label id="pavedbox"><input type="checkbox" id="paved" checked>Rennrad: Runden mit Schotter aussortieren</label>
+<label><input type="checkbox" id="calm">Wenige Abbiegungen bevorzugen</label>
 <label><input type="checkbox" id="avoid">Gespeicherte Strecken meiden</label>
 </details>
 <p id="msg" aria-live="polite"></p>
 <div id="wx" class="card"></div>
+<div class="seg nav"><button id="dPrev" aria-label="Tag zurück">‹ früher</button><button id="dNext" aria-label="Tag weiter">später ›</button></div>
 <div id="days" class="card"></div>
 <div id="list"></div>
 <p id="ivl" aria-live="polite"></p>
@@ -227,7 +237,7 @@ async function route(radius,dir,alt,via){
 function render(at=0){
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
-    e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
+    e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>ca. ${turns(r).toFixed(1)} Abbiegungen je km</small><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
     e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
   });
   if(best.length)show(at);
@@ -235,7 +245,7 @@ function render(at=0){
 let dest=null,destPin=null,ab=false,pick='A';
 const setDest=p=>{dest=p;if(destPin)destPin.setLatLng(p);else destPin=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#30a46c',fillOpacity:1}).bindTooltip('Ziel',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);$('msg').textContent=''};
 function setPick(x){pick=x;$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
-function reset(){best=[];sel=null;stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
+function reset(){best=[];sel=null;cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
 function setMode(x){
   if(ctl)ctl.abort();
   ab=x;reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
@@ -259,7 +269,9 @@ async function goAB(){
   const road=$('bike').value!=='gravel'&&$('paved').checked;
   if(road)all.sort((a,b)=>loose(a,1)-loose(b,1));
   const clean=road?all.filter(x=>loose(x,1)<=.1):all;
-  best=(clean.length?clean:all).slice(0,3);
+  const pool=(clean.length?clean:all).slice();
+  if($('calm').checked)pool.sort((a,b)=>turns(a)-turns(b));
+  best=pool.slice(0,3);
   $('msg').textContent=best.length?(clean.length?'':'Achtung: Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.'):stopped?'Suche abgebrochen.':'Keine Strecke gefunden. '+err.slice(0,200);
   render();
 }
@@ -272,7 +284,7 @@ $('go').onclick=async()=>{
   try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
   ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
-  sel=null;stopEdit();others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
+  sel=null;stopEdit();cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
@@ -281,7 +293,7 @@ $('go').onclick=async()=>{
   const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk&&($('bike').value==='gravel'||!$('paved').checked||loose(r,1)<=.1);
   for(const [i,dir] of dirs.entries()){
     if(ctl.signal.aborted)break;
-    if(new Set(all.filter(fits).map(q=>q.dir)).size>=3)break;
+    if(!$('calm').checked&&new Set(all.filter(fits).map(q=>q.dir)).size>=3)break;
     $('msg').innerHTML=`Suche passende Runden … Versuch ${i+1} von höchstens ${dirs.length}<progress max="${dirs.length}" value="${i+1}"></progress>`;
     try{
       let a=await route(km*1000/4.9,dir);all.push(a);
@@ -295,6 +307,7 @@ $('go').onclick=async()=>{
     ok=all.filter(r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk).sort((a,b)=>loose(a,1)-loose(b,1));
     if(ok.length)gravelNote='Achtung: Keine Strecke ganz ohne Schotter gefunden. Gezeigt werden die mit dem wenigsten.';
   }
+  if($('calm').checked)ok.sort((a,b)=>turns(a)-turns(b));
   best=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
   const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';if(ab)return;
   const miss=r=>Math.abs(r.km-km)/tk+Math.abs(r.hm-hm)/th;
@@ -390,6 +403,10 @@ function addVia(p){
   v.splice(i,0,p);recalc(v);
 }
 $('edit').onclick=startEdit;
+$('cafe').onclick=()=>{
+  if(!sel){$('cafeinfo').textContent='Erst eine Route suchen.';return}
+  cafesOn=!cafesOn;$('cafe').className=cafesOn?'':'sec';cafes();
+};
 $('done').onclick=stopEdit;
 $('undo').onclick=()=>{
   if(!edit||edit.busy)return;
@@ -397,6 +414,34 @@ $('undo').onclick=()=>{
   if(!last){$('ehint').textContent='Nichts rückgängig zu machen.';return}
   edit.via=last.via;replaceRoute(last.route);drawHandles();$('ehint').textContent='Letzte Änderung zurückgenommen.';
 };
+function turns(r){
+  const q=resample(r.pts),b=(a,c)=>Math.atan2((c[0]-a[0])*Math.cos(a[1]*Math.PI/180),c[1]-a[1])*180/Math.PI;
+  let n=0;
+  for(let i=1;i<q.length-1;i++)if(Math.abs((b(q[i],q[i+1])-b(q[i-1],q[i])+540)%360-180)>55){n++;i++}
+  return n/(q[q.length-1][3]||1);
+}
+let cafesOn=false,cafeRun=0;
+const cafeLayer=L.layerGroup().addTo(map);
+async function cafes(){
+  const run=++cafeRun;cafeLayer.clearLayers();$('cafeinfo').textContent='';
+  if(!cafesOn||!sel)return;
+  $('cafeinfo').textContent='Suche Cafés …';
+  const q=resample(sel.pts);
+  try{
+    const line=q.filter((p,i)=>i%2===0||i===q.length-1).map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(',');
+    const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:`[out:json][timeout:25];nwr["amenity"="cafe"](around:200,${line});out center 60;`})});
+    if(!res.ok)throw Error();
+    const found=(await res.json()).elements;
+    if(run!==cafeRun)return;
+    found.forEach(e=>{
+      const lat=e.lat??e.center.lat,lon=e.lon??e.center.lon,t=e.tags||{};
+      const box=document.createElement('div');box.style.whiteSpace='pre-line';
+      box.textContent=`${t.name||'Café'}\nbei km ${q[nearest(q,[lat,lon])][3].toFixed(1)}\n${t.opening_hours||'Öffnungszeiten unbekannt'}`;
+      L.marker([lat,lon],{icon:L.divIcon({className:'cafe',html:'<svg class="i"><use href="#i-cafe"/></svg>',iconSize:[30,30]})}).bindPopup(box).addTo(cafeLayer);
+    });
+    $('cafeinfo').textContent=found.length?`${found.length} Cafés an der Strecke. Antippen für Details.`:'Keine Cafés an der Strecke eingetragen.';
+  }catch(e){if(run===cafeRun)$('cafeinfo').textContent='Cafésuche nicht erreichbar. Später noch einmal versuchen.'}
+}
 function show(i){
   if(edit&&best[i]!==edit.route)stopEdit();
   marks=[];
@@ -407,7 +452,7 @@ function show(i){
   best.forEach((o,j)=>{if(j!==i)L.polyline(o.pts.map(p=>[p[1],p[0]]),{color:'#888',weight:4,opacity:.7}).on('click',ev=>{L.DomEvent.stopPropagation(ev);show(j)}).addTo(others)});
   line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
   if(!edit)map.fitBounds(line.getBounds(),{padding:[20,20]});
-  profile();climbs();wind();
+  profile();climbs();wind();cafes();
   $('gpx').hidden=$('save').hidden=false;$('edit').hidden=!!edit;
   intervals(sel);
 }
@@ -557,7 +602,15 @@ async function findAddress(){
 }
 $('find').onclick=findAddress;
 $('adr').onkeydown=e=>{if(e.key==='Enter')findAddress()};
-const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep'];
+function shiftDay(n){
+  const iso=t=>new Date(t).toISOString().slice(0,10),now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);
+  const min=iso(now),max=iso(now.getTime()+15*864e5);
+  let d=iso(Date.parse(($('dat').value||min)+'T00:00Z')+n*864e5);
+  d=d<min?min:d>max?max:d;
+  if(d!==$('dat').value){$('dat').value=d;weather()}
+}
+$('dPrev').onclick=()=>shiftDay(-1);$('dNext').onclick=()=>shiftDay(1);
+const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep','calm'];
 try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
 $('prf').disabled=$('pavedbox').hidden=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
 bikeButtons();
