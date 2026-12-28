@@ -145,6 +145,7 @@ body{background:transparent}
 </div>
 <label class="loop"><input type="checkbox" id="wind" checked>Gegen den Wind starten (Richtung „egal“)</label>
 <label id="pavedbox"><input type="checkbox" id="paved" checked>Rennrad: Runden mit Schotter aussortieren</label>
+<label class="loop"><input type="checkbox" id="spur" checked>Stichfahrten herausschneiden</label>
 <label><input type="checkbox" id="calm">Wenige Abbiegungen bevorzugen</label>
 <label><input type="checkbox" id="avoid">Gespeicherte Strecken meiden</label>
 </details>
@@ -239,7 +240,7 @@ async function route(radius,dir,alt,via){
     at+=m[dd]/1000;const flag=surf(m[t]||'');
     while(i<raw.length&&done<=at+.005){raw[i][3]=flag;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
   }
-  const pts=alt!=null||via?raw:trim(raw);
+  const pts=alt!=null||via||!$('spur').checked?raw:trim(raw);
   return{km:Math.max(0,f.properties['track-length']/1000-(lenKm(raw)-lenKm(pts))),hm:Math.max(0,Math.round(+f.properties['filtered ascend']-(climb(raw)-climb(pts)))),pts,dir,radius};
 }
 
@@ -621,7 +622,7 @@ function shiftDay(n){
   if(d!==$('dat').value){$('dat').value=d;weather()}
 }
 $('dPrev').onclick=()=>shiftDay(-1);$('dNext').onclick=()=>shiftDay(1);
-const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep','calm'];
+const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep','calm','spur'];
 try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
 $('prf').disabled=$('pavedbox').hidden=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
 bikeButtons();
