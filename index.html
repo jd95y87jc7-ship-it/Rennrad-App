@@ -298,7 +298,8 @@ $('go').onclick=async()=>{
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
-  const dirs=v===''&&$('wind').checked&&w!=null?[0,-30,30,-60,60].map(o=>Math.round(w+o+360)%360):v===''?[0,60,120,180,240,300]:[0,-25,25,-50,50].map(o=>(+v+o+360)%360);
+  const first=v===''&&$('wind').checked&&w!=null?[0,-30,30,-60,60].map(o=>Math.round(w+o+360)%360):[];
+  const dirs=v===''?[...first,...[...Array(12)].map((x,i)=>i*30).filter(d=>first.every(f=>Math.abs((f-d+540)%360-180)>15))]:[0,-20,20,-40,40,-60,60].map(o=>(+v+o+360)%360);
   const all=[];let err='';
   const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk&&($('bike').value==='gravel'||!$('paved').checked||loose(r,1)<=.1);
   for(const [i,dir] of dirs.entries()){
@@ -307,7 +308,7 @@ $('go').onclick=async()=>{
     $('msg').innerHTML=`Suche passende Runden … Versuch ${i+1} von höchstens ${dirs.length}<progress max="${dirs.length}" value="${i+1}"></progress>`;
     try{
       let a=await route(km*1000/4.9,dir);all.push(a);
-      for(let n=0;n<2&&Math.abs(a.km-km)>tk;n++){a=await route(a.radius*km/a.km,dir);all.push(a)}
+      for(let n=0;n<3&&Math.abs(a.km-km)>tk;n++){a=await route(a.radius*km/a.km,dir);all.push(a)}
     }catch(e){err=e.message}
   }
   const score=r=>(tk<Infinity?Math.abs(r.km-km)/km:0)+(th<Infinity?Math.abs(r.hm-hm)/Math.max(hm,200):0)+($('avoid').checked?overlap(r.pts):0);
