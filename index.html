@@ -101,6 +101,10 @@ body{background:transparent}
 #wx small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 #wx .warn{color:#ff8a1f}
 #wx p{margin:8px 0 0}
+.stoprow{margin:10px 0 0}
+#vinfo{margin:6px 4px 0;font-size:13px;color:var(--mut)}
+#vinfo:empty{display:none}
+.stop{background:#ff8a1f;color:#fff;border:2px solid #fff;border-radius:50%;font:700 14px system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #0008}
 </style>
 </head>
 <body>
@@ -108,6 +112,8 @@ body{background:transparent}
 <h1><img src="icon.png" alt="">Rundtour</h1>
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
+<div class="seg stoprow"><button id="pV">Umkehrpunkt setzen</button><button id="vclear" hidden>Punkte löschen</button></div>
+<p id="vinfo" aria-live="polite"></p>
 <button id="edit" class="sec" hidden>Route anpassen</button>
 <button id="cafe" class="sec"><svg class="i"><use href="#i-cafe"/></svg>Cafés anzeigen</button>
 <p id="cafeinfo" aria-live="polite"></p>
@@ -185,6 +191,7 @@ const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=mark(p);$('msg').tex
 map.on('click',e=>{
   const p=[e.latlng.lat,e.latlng.lng];
   if(edit){addVia(p);return}
+  if(pick==='V'){addStop(p);return}
   if(ab&&pick==='B'){setDest(p);return}
   setStart(p);if(ab)setPick('B');weather();
 });
@@ -206,7 +213,8 @@ const surf=t=>/surface=(unpaved|gravel|fine_gravel|compacted|dirt|ground|earth|g
 const loose=(r,k)=>r.pts.reduce((a,p,i)=>i&&p[3]===k?a+km2(r.pts[i-1],p):a,0);
 
 const tol=id=>$(id).value==='x'?Infinity:+$(id).value;
-const targetKm=()=>ab&&start&&dest?km2([start[1],start[0]],[dest[1],dest[0]])*1.3:tol('tk')<Infinity?+$('km').value:tol('th')<Infinity?Math.min(150,Math.max(20,$('hm').value/10)):60;
+const chain=()=>{const p=[start,...stops,ab?dest:start];return p.slice(1).reduce((a,x,i)=>a+km2([p[i][1],p[i][0]],[x[1],x[0]]),0)*1.3};
+const targetKm=()=>stops.length&&start&&(!ab||dest)?chain():ab&&start&&dest?km2([start[1],start[0]],[dest[1],dest[0]])*1.3:tol('tk')<Infinity?+$('km').value:tol('th')<Infinity?Math.min(150,Math.max(20,$('hm').value/10)):60;
 $('tk').onchange=()=>{$('km').disabled=$('tk').value==='x'};
 $('th').onchange=()=>{$('hm').disabled=$('th').value==='x'};
 let ctl=null;
@@ -229,7 +237,7 @@ function trim(p){
 }
 async function route(radius,dir,alt,via){
   const prof=$('bike').value==='gravel'?'gravel':$('prf').value;
-  const u=via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=0&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
+  const u=via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=${alt||0}&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
   const r=await fetch(u,{signal:ctl?.signal});
   if(!r.ok)throw Error(await r.text());
   const f=(await r.json()).features[0];
@@ -247,35 +255,60 @@ async function route(radius,dir,alt,via){
 function render(at=0){
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
-    e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b><small>ca. ${turns(r).toFixed(1)} Abbiegungen je km</small><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
+    e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b>${r.same!=null?`<small>ca. ${Math.round(r.same*100)} % Hin- und Rückweg gleich</small>`:''}<small>ca. ${turns(r).toFixed(1)} Abbiegungen je km</small><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(r.km/($('v').value||27)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
     e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
   });
   if(best.length)show(at);
 }
 let dest=null,destPin=null,ab=false,pick='A';
 const setDest=p=>{dest=p;if(destPin)destPin.setLatLng(p);else destPin=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#30a46c',fillOpacity:1}).bindTooltip('Ziel',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);$('msg').textContent=''};
-function setPick(x){pick=x;$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
+let stops=[];
+const stopLayer=L.layerGroup().addTo(map);
+function drawStops(){
+  stopLayer.clearLayers();
+  stops.forEach((p,i)=>L.marker(p,{icon:L.divIcon({className:'stop',html:String(i+1),iconSize:[26,26]})}).on('click',()=>{stops.splice(i,1);drawStops()}).addTo(stopLayer));
+  $('vclear').hidden=!stops.length;
+  $('vinfo').textContent=stops.length?(ab?`${stops.length} Zwischenziel(e). Antippen entfernt eines.`:'Umkehrpunkt gesetzt. Länge und Höhenmeter ergeben sich daraus.'):'';
+}
+function addStop(p){if(ab)stops.push(p);else{stops=[p];setPick('A')}drawStops()}
+function setPick(x){pick=x;$('pV').className=x==='V'?'on':'';$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
 function reset(){best=[];sel=null;cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
 function setMode(x){
   if(ctl)ctl.abort();
-  ab=x;reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
+  ab=x;stops=[];drawStops();$('pV').textContent=x?'Zwischenziele setzen':'Umkehrpunkt setzen';reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
   if(destPin){if(x)destPin.addTo(map);else destPin.remove()}
   setPick(x&&start?'B':'A');weather();
 }
 $('mLoop').onclick=()=>setMode(false);$('mAB').onclick=()=>setMode(true);
+$('pV').onclick=()=>{setPick(pick==='V'?'A':'V');$('vinfo').textContent=pick==='V'?'Tippe auf die Karte.':''};
+$('vclear').onclick=()=>{stops=[];drawStops()};
 $('pA').onclick=()=>setPick('A');$('pB').onclick=()=>setPick('B');
-$('swap').onclick=()=>{if(!start||!dest)return;const a=start;setStart(dest);setDest(a);reset();weather()};
+$('swap').onclick=()=>{if(!start||!dest)return;const a=start;setStart(dest);setDest(a);stops.reverse();drawStops();reset();weather()};
 async function goAB(){
-  if(!start||!dest){$('msg').textContent='Bitte Start und Ziel auf der Karte wählen.';$('msg').scrollIntoView({behavior:'smooth'});return}
+  const mode=ab;
+  if(!start||(mode?!dest:!stops.length)){$('msg').textContent=mode?'Bitte Start und Ziel auf der Karte wählen.':'Bitte zuerst einen Start wählen.';$('msg').scrollIntoView({behavior:'smooth'});return}
   reset();ctl=new AbortController();const me=ctl;$('go').textContent='Abbrechen';$('go').className='stop';
-  const all=[];let err='';
-  for(const alt of [0,1,2,3]){
-    if(me.signal.aborted)break;
-    $('msg').textContent=`Suche Variante ${alt+1} von 4 …`;
-    try{const x=await route(0,null,alt);if(!all.some(o=>Math.abs(o.km-x.km)<.2&&Math.abs(o.hm-x.hm)<10))all.push(x)}catch(e){err=e.message}
+  const via=stops.slice();let err='',all=[],n=0;
+  const get=async(alt,pts)=>{
+    if(me.signal.aborted)return null;
+    $('msg').textContent=`Suche Strecke, Anfrage ${++n} …`;
+    try{return await route(0,null,alt,pts)}catch(e){err=e.message;return null}
+  };
+  if(mode){
+    for(const alt of [0,1,2,3]){const x=await get(alt,[start,...via,dest]);if(x)all.push({...x,vias:via})}
+  }else{
+    const out=[],back=[];
+    for(const alt of [0,1,2]){const x=await get(alt,[start,via[0]]);if(x)out.push(x)}
+    for(const alt of [0,1,2]){const x=await get(alt,[via[0],start]);if(x)back.push(x)}
+    for(const o of out)for(const h of back){
+      const c=cells(o.pts),shared=[...cells(h.pts)].filter(k=>c.has(k)).length/c.size;
+      all.push({km:o.km+h.km,hm:o.hm+h.hm,pts:o.pts.concat(h.pts),msgs:[],vias:via,same:Math.min(1,shared)});
+    }
+    all.sort((a,b)=>a.same-b.same||a.km-b.km);
   }
+  all=all.filter((x,i)=>all.findIndex(o=>Math.abs(o.km-x.km)<.2&&Math.abs(o.hm-x.hm)<10)===i);
   const stopped=me.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';
-  if(!ab)return;
+  if(ab!==mode)return;
   const road=$('bike').value!=='gravel'&&$('paved').checked;
   if(road)all.sort((a,b)=>loose(a,1)-loose(b,1));
   const clean=road?all.filter(x=>loose(x,1)<=.1):all;
@@ -287,7 +320,7 @@ async function goAB(){
 }
 $('go').onclick=async()=>{
   if(ctl){ctl.abort();return}
-  if(ab)return goAB();
+  if(ab||stops.length)return goAB();
   if(!start){$('msg').textContent='Bitte zuerst einen Start wählen: Standort-Knopf oder auf die Karte tippen.';$('msg').scrollIntoView({behavior:'smooth'});return}
   const km=targetKm(),hm=+$('hm').value,tk=tol('tk'),th=tol('th');
   if(!(km>=15&&km<=200)){$('msg').textContent='Bitte 15 bis 200 km eingeben.';return}
@@ -381,6 +414,7 @@ function startEdit(){
   if(!sel)return;
   const q=resample(sel.pts),total=q[q.length-1][3],n=Math.max(3,Math.min(8,Math.round(total/8)));
   const via=[...Array(n)].map((x,i)=>{const p=q.find(y=>y[3]>=total*(i+1)/(n+1));return[p[1],p[0]]});
+  for(const p of sel.vias||[]){const k=nearest(sel.pts,p);let i=via.findIndex(x=>nearest(sel.pts,x)>k);if(i<0)i=via.length;via.splice(i,0,p)}
   edit={route:sel,via,undo:[],busy:false};
   $('edit').hidden=true;$('ebar').hidden=false;
   $('ehint').textContent='Punkt ziehen, um die Route zu verlegen. Antippen entfernt ihn, Tippen auf die Karte setzt einen neuen.';
@@ -598,7 +632,7 @@ function bikeButtons(){$('bR').className=$('bike').value==='road'?'on':'';$('bG'
 for(const [id,v] of [['bR','road'],['bG','gravel']])$(id).onclick=()=>{$('bike').value=v;$('bike').dispatchEvent(new Event('change',{bubbles:true}));bikeButtons()};
 async function findAddress(){
   const text=$('adr').value.trim();if(!text)return;
-  const goal=ab&&pick==='B';
+  const goal=ab&&pick==='B',mid=ab&&pick==='V';
   $('hit').textContent='Suche Adresse …';
   try{
     const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q=${encodeURIComponent(text)}`);
@@ -606,11 +640,11 @@ async function findAddress(){
     const x=(await res.json())[0];
     if(!x){$('hit').textContent='Nichts gefunden. Versuch es mit Straße, Hausnummer und Ort.';return}
     const p=[+x.lat,+x.lon];
-    if(goal)setDest(p);else{setStart(p);if(ab)setPick('B')}
+    if(mid)addStop(p);else if(goal)setDest(p);else{setStart(p);if(ab)setPick('B')}
     map.setView(p,13);
-    $('hit').textContent=`${goal?'Ziel':'Start'}: ${x.display_name}`;
+    $('hit').textContent=`${mid?'Zwischenziel':goal?'Ziel':'Start'}: ${x.display_name}`;
     $('adr').value='';$('adr').blur?.();
-    if(!goal)weather();
+    if(!goal&&!mid)weather();
   }catch(e){$('hit').textContent='Adresssuche nicht erreichbar.'}
 }
 $('find').onclick=findAddress;
