@@ -161,6 +161,10 @@ summary::after{margin-left:12px}
 .leaflet-control-layers label{text-align:left}
 body:is([data-step=bike],[data-step=type],[data-step=traffic],[data-step=dist],[data-step=opts],[data-step=run]){min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:calc(env(safe-area-inset-top) + 60px)}
 body:is([data-step=bike],[data-step=type],[data-step=traffic],[data-step=dist],[data-step=opts],[data-step=run])>#back{position:absolute;top:env(safe-area-inset-top);left:12px}
+/* Kästchen in einer Spalte */
+details>label:has(>input[type=checkbox]){display:flex;align-items:center;gap:12px;max-width:320px;margin:0 auto;padding:10px 0;text-align:left;font-size:15px;color:var(--fg);border-top:1px solid var(--line)}
+details>label:has(>input[type=checkbox])>input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}
+details>.g+label{margin-top:12px}
 </style>
 </head>
 <body data-page="home">
