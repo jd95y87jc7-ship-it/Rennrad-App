@@ -127,7 +127,7 @@ body[data-step=goal]>:not(h1):not(#back):not(#homebtn):not(#map):not(#loc):not(.
 body[data-step=dist]>:not(h1):not(#back):not(#homebtn):not(#form):not(#easybar){display:none!important}
 body[data-step=opts]>:not(h1):not(#back):not(#homebtn):not(#easy):not(#easybar){display:none!important}
 body[data-step=run]>:not(h1):not(#back):not(#homebtn):not(#msg){display:none!important}
-body[data-step=result]>:not(h1):not(#back):not(#homebtn):not(#map):not(#msg):not(#list):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#wx):not(#windinfo):not(#climbs):not(#prof):not(#axis):not(#gpx):not(#save){display:none!important}
+body[data-step=result]>:not(h1):not(#back):not(#homebtn):not(#map):not(#msg):not(#list):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#wx):not(#windinfo):not(#climbs):not(#prof):not(#axis):not(#gpx):not(#save):not(#days){display:none!important}
 body:not([data-page=easy]) #easybar{display:none!important}
 body[data-step=when] #form>:not(.f-when),body[data-step=dist] #form>:not(.f-dist){display:none!important}
 body[data-step=bike] :is(#eopts,#etype,#etraffic),body[data-step=type] :is(#eopts,#ebike,#etraffic),body[data-step=opts] :is(#ebike,#etype,#etraffic),body[data-step=traffic] :is(#ebike,#etype,#eopts){display:none}
@@ -584,7 +584,7 @@ async function weather(){
   $('wx').textContent='Lade Wetter …';wx=null;$('days').innerHTML='';
   try{
     const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${start[0]}&longitude=${start[1]}&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&forecast_days=16&timezone=auto`)).json();
-    const q=j.daily,first=step==='when'?0:q.time.indexOf(when().slice(0,10));
+    const q=j.daily,first=step==='result'?0:q.time.indexOf(when().slice(0,10));
     const pts=q.time.slice(first,first+4).map((x,n)=>(q.precipitation_probability_max[first+n]??100)+2*(q.wind_speed_10m_max[first+n]??50)),top=pts.indexOf(Math.min(...pts));
     if(first>=0)$('days').innerHTML=q.time.slice(first,first+4).map((day,n)=>{
       const k=first+n,val=(a,u)=>a[k]==null?'–':Math.round(a[k])+u,dir=q.wind_direction_10m_dominant[k];
@@ -771,7 +771,7 @@ function easyStep(x){
   $('title').textContent=STEPS[x];
   $('enext').textContent=x==='opts'?'Runden suchen':'Weiter';
   if(x==='opts')drawOpts();
-  if(x==='when'){$('wloc').hidden=!!start;weather()}
+  if(x==='result')weather();
   if(x==='traffic')for(const b of $('etraffic').children)b.className=b.dataset.v===$('prf').value?'on':'';
   window.scrollTo?.(0,0);
   if(x==='start'||x==='goal'||x==='result'){map.invalidateSize();if(x==='result'&&line&&sel)map.fitBounds(line.getBounds(),{padding:[20,20]});else if(start)map.setView(start,12)}
@@ -796,9 +796,9 @@ $('wloc').onclick=()=>$('loc').onclick();
 $('homebtn').onclick=()=>go2('home');
 $('enext').onclick=()=>{
   if(step==='when')easyStep('traffic');
-  else if(step==='goal'){if(!start||!dest){$('hit').textContent='Bitte ein Ziel wählen.';return}easyStep('when')}
+  else if(step==='goal'){if(!start||!dest){$('hit').textContent='Bitte ein Ziel wählen.';return}easyStep('traffic')}
   else if(step==='start'){if(!start){$('hit').textContent='Bitte zuerst einen Start wählen.';return}
-    if(wantAB){setMode(true);stops=savedStops;drawStops();easyStep('goal')}else easyStep('when')}
+    if(wantAB){setMode(true);stops=savedStops;drawStops();easyStep('goal')}else easyStep('traffic')}
   else if(step==='dist'){const k=+$('km').value;if($('tk').value!=='x'&&!(k>=15&&k<=200)){alert('Bitte 15 bis 200 km eingeben.');return}easyStep('opts')}
   else if(step==='opts')easyRun();
 };
@@ -806,7 +806,7 @@ $('back').onclick=()=>{
   if(page!=='easy'||step==='bike')return go2('home');
   if(step==='run'){runNo++;if(ctl)ctl.abort()}
   if(edit)stopEdit();
-  easyStep({type:'bike',start:'type',goal:'start',when:wantAB?'goal':'start',traffic:'when',dist:'traffic',opts:wantAB||stops.length?'traffic':'dist',run:'opts',result:'opts'}[step]);
+  easyStep({type:'bike',start:'type',goal:'start',when:wantAB?'goal':'start',traffic:wantAB?'goal':'start',dist:'traffic',opts:wantAB||stops.length?'traffic':'dist',run:'opts',result:'opts'}[step]);
 };
 function enterEasy(){
   if(ab)setMode(false);else reset();
