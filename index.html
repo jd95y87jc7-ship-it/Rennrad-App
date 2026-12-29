@@ -113,22 +113,23 @@ body{background:transparent}
 body>.seg:not(.stoprow):not(.nav){display:none}
 body:not([data-page=home]) #home,body:not([data-page=easy]) #easy{display:none!important}
 body[data-page=home]>:not(h1):not(#home){display:none!important}
-body[data-page=saved]>:not(h1):not(#back):not(#map):not(#favbox):not(#msg):not(#prof):not(#axis):not(#windinfo):not(#climbs):not(#gpx):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo){display:none!important}
+body[data-page=saved]>:not(h1):not(#back):not(#homebtn):not(#map):not(#favbox):not(#msg):not(#prof):not(#axis):not(#windinfo):not(#climbs):not(#gpx):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo){display:none!important}
 body[data-page=loop]>#favbox,body[data-page=ab]>#favbox{display:none!important}
 body[data-page=home]{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 body[data-page=home]>h1{display:none}
 #home button{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:18px;margin:7px 0}
-body[data-step=bike]>:not(h1):not(#back):not(#easy){display:none!important}
-body[data-step=type]>:not(h1):not(#back):not(#easy){display:none!important}
-body[data-step=when]>:not(h1):not(#back):not(#form):not(#easybar){display:none!important}
-body[data-step=start]>:not(h1):not(#back):not(#map):not(#loc):not(.adr):not(#hit):not(#easybar):not(#abbar):not(.stoprow):not(#vinfo){display:none!important}
-body[data-step=dist]>:not(h1):not(#back):not(#form):not(#easybar){display:none!important}
-body[data-step=opts]>:not(h1):not(#back):not(#easy):not(#easybar){display:none!important}
-body[data-step=run]>:not(h1):not(#back):not(#msg){display:none!important}
-body[data-step=result]>:not(h1):not(#back):not(#map):not(#msg):not(#list):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#wx):not(#windinfo):not(#climbs):not(#prof):not(#axis):not(#gpx):not(#save){display:none!important}
+body[data-step=bike]>:not(h1):not(#back):not(#homebtn):not(#easy){display:none!important}
+body[data-step=traffic]>:not(h1):not(#back):not(#homebtn):not(#easy){display:none!important}
+body[data-step=type]>:not(h1):not(#back):not(#homebtn):not(#easy){display:none!important}
+body[data-step=when]>:not(h1):not(#back):not(#homebtn):not(#form):not(#easybar){display:none!important}
+body[data-step=start]>:not(h1):not(#back):not(#homebtn):not(#map):not(#loc):not(.adr):not(#hit):not(#easybar):not(#abbar):not(.stoprow):not(#vinfo){display:none!important}
+body[data-step=dist]>:not(h1):not(#back):not(#homebtn):not(#form):not(#easybar){display:none!important}
+body[data-step=opts]>:not(h1):not(#back):not(#homebtn):not(#easy):not(#easybar){display:none!important}
+body[data-step=run]>:not(h1):not(#back):not(#homebtn):not(#msg){display:none!important}
+body[data-step=result]>:not(h1):not(#back):not(#homebtn):not(#map):not(#msg):not(#list):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#wx):not(#windinfo):not(#climbs):not(#prof):not(#axis):not(#gpx):not(#save){display:none!important}
 body:not([data-page=easy]) #easybar{display:none!important}
 body[data-step=when] #form>:not(.f-when),body[data-step=dist] #form>:not(.f-dist){display:none!important}
-body[data-step=bike] :is(#eopts,#etype),body[data-step=type] :is(#eopts,#ebike),body[data-step=opts] :is(#ebike,#etype){display:none}
+body[data-step=bike] :is(#eopts,#etype,#etraffic),body[data-step=type] :is(#eopts,#ebike,#etraffic),body[data-step=opts] :is(#ebike,#etype,#etraffic),body[data-step=traffic] :is(#ebike,#etype,#eopts){display:none}
 body[data-step=start]:not(.abmode) :is(#abbar,.stoprow,#vinfo){display:none!important}
 body[data-page=easy]>h1{font-size:24px}
 body[data-page=easy]>h1 img{display:none}
@@ -139,14 +140,21 @@ body[data-page=easy]>h1 img{display:none}
 #ebike button,#etype button:disabled{opacity:.4}
 #eopts button{opacity:.4;text-align:left;padding:16px}
 #eopts button.on{opacity:1;box-shadow:inset 0 0 0 2px var(--acc)}
+#homebtn{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;width:auto;margin:0;padding:8px 14px;background:var(--card);color:var(--acc)}
+#homebtn .i{width:18px;height:18px;margin-right:6px}
+body{position:relative}
+body[data-page=home]>#homebtn{display:none!important}
+#etraffic button{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);border-radius:18px;padding:24px}
+#etraffic button.on{box-shadow:inset 0 0 0 2px var(--acc)}
 </style>
 </head>
 <body data-page="home">
-<svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.500V5a2 2 0 0 0-4 0v9.500a4 4 0 1 0 4 0z"/></symbol><symbol id="i-gust" viewBox="0 0 24 24"><path d="M3 7h9a2.500 2.500 0 1 0-2.500-2.500M3 12h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
+<svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.500V5a2 2 0 0 0-4 0v9.500a4 4 0 1 0 4 0z"/></symbol><symbol id="i-gust" viewBox="0 0 24 24"><path d="M3 7h9a2.500 2.500 0 1 0-2.500-2.500M3 12h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
 <button id="back">‹ Zurück</button>
+<button id="homebtn" aria-label="Zur Startseite"><svg class="i"><use href="#i-home"/></svg>Start</button>
 <h1><img src="icon.png" alt=""><span id="title">Rundtour</span></h1>
 <nav id="home"><button id="hLoop"><svg class="i"><use href="#i-loop"/></svg><span><b>Rundtour</b><small>Runde ab deinem Startpunkt</small></span></button><button id="hAB"><svg class="i"><use href="#i-ab"/></svg><span><b>Von A nach B</b><small>Start, Ziel und Zwischenziele</small></span></button><button id="hSaved"><svg class="i"><use href="#i-mark"/></svg><span><b>Gespeicherte Strecken</b><small>Ansehen, teilen, sichern</small></span></button><button id="hEasy"><svg class="i"><use href="#i-bolt"/></svg><span><b>Easy Mode</b><small>Schritt für Schritt zur Runde</small></span></button></nav>
-<div id="easy"><div id="ebike"><button id="eR"><svg class="i"><use href="#i-road"/></svg><b>Rennrad</b></button><button disabled><svg class="i"><use href="#i-gravel"/></svg><b>Gravel</b><small>Folgt nach dem Test</small></button></div><div id="etype"><button id="eLoop"><svg class="i"><use href="#i-loop"/></svg><b>Rundtour</b></button><button id="eAB"><svg class="i"><use href="#i-ab"/></svg><b>Von A nach B</b></button></div><div id="eopts"></div></div>
+<div id="easy"><div id="ebike"><button id="eR"><svg class="i"><use href="#i-road"/></svg><b>Rennrad</b></button><button disabled><svg class="i"><use href="#i-gravel"/></svg><b>Gravel</b><small>Folgt nach dem Test</small></button></div><div id="etype"><button id="eLoop"><svg class="i"><use href="#i-loop"/></svg><b>Rundtour</b></button><button id="eAB"><svg class="i"><use href="#i-ab"/></svg><b>Von A nach B</b></button></div><div id="etraffic"><button data-v="fastbike-lowtraffic"><b>Wenig Verkehr</b></button><button data-v="fastbike-verylowtraffic"><b>Sehr wenig Verkehr</b></button><button data-v="fastbike"><b>Egal (schnell)</b></button></div><div id="eopts"></div></div>
 
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
@@ -739,7 +747,7 @@ function go2(name){
 }
 for(const [id,n] of [['hLoop','loop'],['hAB','ab'],['hSaved','saved'],['hEasy','easy']])$(id).onclick=()=>go2(n);
 let step='',kept=null;
-const EOPTS=[['twoway','Hin- und Rückweg möglichst verschieden'],['spur','Stichfahrten herausschneiden'],['paved','Kein Schotter'],['traffic','Wenig Verkehr'],['calm','Wenige Abbiegungen'],['wind','Gegen den Wind starten'],['avoid','Gespeicherte Strecken meiden']];
+const EOPTS=[['twoway','Hin- und Rückweg möglichst verschieden'],['spur','Stichfahrten herausschneiden'],['paved','Kein Schotter'],['calm','Wenige Abbiegungen'],['wind','Gegen den Wind starten'],['avoid','Gespeicherte Strecken meiden']];
 const isOn=id=>id==='traffic'?$('prf').value!=='fastbike':$(id).checked;
 function drawOpts(){
   $('eopts').innerHTML='';
@@ -753,11 +761,12 @@ function drawOpts(){
     $('eopts').append(b);
   }
 }
-const STEPS={bike:'Was willst du fahren?',when:'Wann willst du fahren?',type:'Was für eine Tour?',start:'Wo startest du?',dist:'Wie weit und wie hoch?',opts:'Was ist dir wichtig?',run:'Suche läuft',result:'Deine Runden'};
+const STEPS={bike:'Was willst du fahren?',when:'Wann willst du fahren?',type:'Was für eine Tour?',traffic:'Wie viel Verkehr?',start:'Wo startest du?',dist:'Wie weit und wie hoch?',opts:'Was ist dir wichtig?',run:'Suche läuft',result:'Deine Runden'};
 function easyStep(x){
   step=x;document.body.dataset.step=x;$('title').textContent=x==='start'&&ab?'Start und Ziel':STEPS[x];
   $('enext').textContent=x==='opts'?'Runden suchen':'Weiter';
   if(x==='opts')drawOpts();
+  if(x==='traffic')for(const b of $('etraffic').children)b.className=b.dataset.v===$('prf').value?'on':'';
   window.scrollTo?.(0,0);
   if(x==='start'||x==='result'){map.invalidateSize();if(x==='result'&&line&&sel)map.fitBounds(line.getBounds(),{padding:[20,20]});else if(start)map.setView(start,12)}
 }
@@ -773,9 +782,14 @@ async function easyRun(){
 }
 $('eR').onclick=()=>{$('bike').value='road';$('bike').onchange();bikeButtons();easyStep('when')};
 for(const [id,v] of [['eLoop',false],['eAB',true]])$(id).onclick=()=>{if(ab!==v)setMode(v);$('hit').textContent='';easyStep('start')};
+$('etraffic').onclick=e=>{
+  const b=e.target.closest('[data-v]');if(!b)return;
+  $('prf').value=b.dataset.v;$('prf').dispatchEvent?.(new Event('change',{bubbles:true}));easyStep(ab?'opts':'dist');
+};
+$('homebtn').onclick=()=>go2('home');
 $('enext').onclick=()=>{
   if(step==='when')easyStep('type');
-  else if(step==='start'){if(!start||(ab&&!dest)){$('hit').textContent=ab?'Bitte Start und Ziel wählen.':'Bitte zuerst einen Start wählen.';return}easyStep(ab?'opts':'dist')}
+  else if(step==='start'){if(!start||(ab&&!dest)){$('hit').textContent=ab?'Bitte Start und Ziel wählen.':'Bitte zuerst einen Start wählen.';return}easyStep('traffic')}
   else if(step==='dist'){const k=+$('km').value;if($('tk').value!=='x'&&!(k>=15&&k<=200)){alert('Bitte 15 bis 200 km eingeben.');return}easyStep('opts')}
   else if(step==='opts')easyRun();
 };
@@ -783,7 +797,7 @@ $('back').onclick=()=>{
   if(page!=='easy'||step==='bike')return go2('home');
   if(step==='run'){runNo++;if(ctl)ctl.abort()}
   if(edit)stopEdit();
-  easyStep({when:'bike',type:'when',start:'type',dist:'start',opts:ab?'start':'dist',run:'opts',result:'opts'}[step]);
+  easyStep({when:'bike',type:'when',start:'type',traffic:'start',dist:'traffic',opts:ab?'traffic':'dist',run:'opts',result:'opts'}[step]);
 };
 function enterEasy(){
   if(ab)setMode(false);else reset();
