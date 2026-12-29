@@ -194,7 +194,7 @@ body:is([data-step=bike],[data-step=type],[data-step=traffic],[data-step=dist],[
 <label class="loop f-dist">Toleranz Höhe<select id="th"><option value="50">±50 hm</option><option value="100" selected>±100 hm</option><option value="200">±200 hm</option><option value="400">±400 hm</option><option value="x">Höhe egal</option></select></label>
 <label class="f-when">Startdatum<input id="dat" type="date"></label>
 <label class="f-when">Startzeit<input id="tm" type="time"></label>
-<label class="loop" style="grid-column:1/-1">Richtung<select id="dir"><option value="">egal</option><option value="0">Norden</option><option value="45">Nordost</option><option value="90">Osten</option><option value="135">Südost</option><option value="180">Süden</option><option value="225">Südwest</option><option value="270">Westen</option><option value="315">Nordwest</option></select></label>
+<label class="loop f-dist" style="grid-column:1/-1">Richtung<select id="dir"><option value="">egal</option><option value="0">Norden</option><option value="45">Nordost</option><option value="90">Osten</option><option value="135">Südost</option><option value="180">Süden</option><option value="225">Südwest</option><option value="270">Westen</option><option value="315">Nordwest</option></select></label>
 </div>
 <details><summary><svg class="i"><use href="#i-bolt"/></svg>Intervalle</summary>
 <div class="g" style="margin-top:10px">
@@ -419,7 +419,7 @@ $('go').onclick=async()=>{
   ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
   sel=null;stopEdit();cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
-  const v=page==='easy'?'':$('dir').value;
+  const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
   const first=v===''&&$('wind').checked&&w!=null?[0,-30,30,-60,60].map(o=>Math.round(w+o+360)%360):[];
@@ -798,7 +798,7 @@ function drawOpts(){
     $('eopts').append(b);
   }
 }
-const STEPS={bike:'Was willst du fahren?',when:'Wann willst du fahren?',type:'Was für eine Tour?',traffic:'Wie viel Verkehr?',start:'Wo startest du?',goal:'Wohin willst du?',dist:'Wie weit und wie hoch?',opts:'Was ist dir wichtig?',run:'Suche läuft',result:'Deine Runden'};
+const STEPS={bike:'Was willst du fahren?',when:'Wann willst du fahren?',type:'Was für eine Tour?',traffic:'Wie viel Verkehr?',start:'Wo startest du?',goal:'Wohin willst du?',dist:'Wie weit, hoch und wohin?',opts:'Was ist dir wichtig?',run:'Suche läuft',result:'Deine Runden'};
 function easyStep(x){
   if(x==='traffic'&&$('bike').value==='gravel')x=wantAB||stops.length?'opts':'dist';
   step=x;document.body.dataset.step=x;if(x==='start'&&ab){savedStops=stops.slice();setMode(false)}
