@@ -149,6 +149,18 @@ body[data-page=home]>#homebtn{display:none!important}
 #etraffic button.on{box-shadow:inset 0 0 0 2px var(--acc)}
 #days div.sel{background:#0a6cff33}
 body:not([data-step=when]) #wloc{display:none!important}
+/* alles zentriert */
+h1{justify-content:center;text-align:center}
+h3,label,#msg,#hit,#vinfo,#cafeinfo,#ivl,#ehint,#windinfo,#climbs,.r,#eopts button{text-align:center}
+input:not([type=checkbox]):not([type=radio]),select{text-align:center;text-align-last:center}
+input[type=date],input[type=time]{justify-content:center}
+input::-webkit-date-and-time-value{text-align:center}
+select{padding-left:30px;padding-right:30px}
+summary{justify-content:center}
+summary::after{margin-left:12px}
+.leaflet-control-layers label{text-align:left}
+body:is([data-step=bike],[data-step=type],[data-step=traffic],[data-step=dist],[data-step=opts],[data-step=run]){min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:calc(env(safe-area-inset-top) + 60px)}
+body:is([data-step=bike],[data-step=type],[data-step=traffic],[data-step=dist],[data-step=opts],[data-step=run])>#back{position:absolute;top:env(safe-area-inset-top);left:12px}
 </style>
 </head>
 <body data-page="home">
