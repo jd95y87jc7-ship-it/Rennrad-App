@@ -105,11 +105,25 @@ body{background:transparent}
 #vinfo{margin:6px 4px 0;font-size:13px;color:var(--mut)}
 #vinfo:empty{display:none}
 .stop{background:#ff8a1f;color:#fff;border:2px solid #fff;border-radius:50%;font:700 14px system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #0008}
+#back{width:auto;margin:10px 0 0;padding:8px 14px;background:var(--card);color:var(--acc)}
+#home button{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);color:var(--fg);padding:22px 18px;margin-top:12px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+#home .i{width:34px;height:34px;color:var(--acc);margin:0;flex:none}
+#home b{display:block;font-size:19px}
+#home small{font-weight:400;color:var(--mut);font-size:14px}
+body>.seg:not(.stoprow):not(.nav){display:none}
+body:not([data-page=home]) #home,body:not([data-page=easy]) #easy{display:none!important}
+body[data-page=home]>:not(h1):not(#home),body[data-page=easy]>:not(h1):not(#back):not(#easy){display:none!important}
+body[data-page=saved]>:not(h1):not(#back):not(#map):not(#favbox):not(#msg):not(#prof):not(#axis):not(#windinfo):not(#climbs):not(#gpx):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo){display:none!important}
+body[data-page=loop]>#favbox,body[data-page=ab]>#favbox{display:none!important}
 </style>
 </head>
-<body>
+<body data-page="home">
 <svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.500V5a2 2 0 0 0-4 0v9.500a4 4 0 1 0 4 0z"/></symbol><symbol id="i-gust" viewBox="0 0 24 24"><path d="M3 7h9a2.500 2.500 0 1 0-2.500-2.500M3 12h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l-4 8H6M10 8l2 8M18 16 15 6h3"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
-<h1><img src="icon.png" alt="">Rundtour</h1>
+<button id="back">‹ Zurück</button>
+<h1><img src="icon.png" alt=""><span id="title">Rundtour</span></h1>
+<nav id="home"><button id="hLoop"><svg class="i"><use href="#i-loop"/></svg><span><b>Rundtour</b><small>Runde ab deinem Startpunkt</small></span></button><button id="hAB"><svg class="i"><use href="#i-ab"/></svg><span><b>Von A nach B</b><small>Start, Ziel und Zwischenziele</small></span></button><button id="hSaved"><svg class="i"><use href="#i-mark"/></svg><span><b>Gespeicherte Strecken</b><small>Ansehen, teilen, sichern</small></span></button><button id="hEasy"><svg class="i"><use href="#i-bolt"/></svg><span><b>Easy Mode</b><small>Kommt noch</small></span></button></nav>
+<p id="easy">Hier entsteht der Easy Mode.</p>
+
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
 <div class="seg stoprow"><button id="pV">Umkehrpunkt setzen</button><button id="vclear" hidden>Punkte löschen</button></div>
@@ -168,7 +182,7 @@ body{background:transparent}
 <div id="climbs" class="card"></div>
 <button id="gpx" hidden>GPX teilen / speichern</button>
 <button id="save" class="sec" hidden><svg class="i"><use href="#i-mark"/></svg>Strecke merken</button>
-<details><summary><svg class="i"><use href="#i-mark"/></svg>Gespeicherte Strecken</summary><div id="favs"></div><button id="exp" class="sec">Strecken exportieren</button><label>Strecken importieren<input id="imp" type="file" accept=".json,application/json"></label></details>
+<details id="favbox"><summary><svg class="i"><use href="#i-mark"/></svg>Gespeicherte Strecken</summary><div id="favs"></div><button id="exp" class="sec">Strecken exportieren</button><label>Strecken importieren<input id="imp" type="file" accept=".json,application/json"></label></details>
 <div class="bar"><button id="go">Runden suchen</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -192,6 +206,7 @@ const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=mark(p);$('msg').tex
 map.on('click',e=>{
   const p=[e.latlng.lat,e.latlng.lng];
   if(edit){addVia(p);return}
+  if(page==='saved')return;
   if(pick==='V'){addStop(p);return}
   if(ab&&pick==='B'){setDest(p);return}
   setStart(p);if(ab)setPick('B');weather();
@@ -320,7 +335,7 @@ async function goAB(){
   }
   all=all.filter((x,i)=>all.findIndex(o=>Math.abs(o.km-x.km)<.2&&Math.abs(o.hm-x.hm)<10)===i);
   const stopped=me.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';
-  if(ab!==mode)return;
+  if(ab!==mode||page==='saved')return;
   const road=$('bike').value!=='gravel'&&$('paved').checked;
   if(road)all.sort((a,b)=>loose(a,1)-loose(b,1));
   const clean=road?all.filter(x=>loose(x,1)<=.1):all;
@@ -372,7 +387,7 @@ $('go').onclick=async()=>{
   {const d=ok.filter(differs);if(d.length)ok=d}
   if($('calm').checked)ok.sort((a,b)=>turns(a)-turns(b));
   best=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
-  const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';if(ab)return;
+  const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';if(ab||page==='saved')return;
   const miss=r=>Math.abs(r.km-km)/tk+Math.abs(r.hm-hm)/th;
   const near=all.length&&all.reduce((a,b)=>miss(a)<miss(b)?a:b);
   $('msg').textContent=best.length?gravelNote:stopped?'Suche abgebrochen.':near?`Keine Runde innerhalb deiner Toleranzen gefunden. Am nächsten: ${near.km.toFixed(1)} km, ${near.hm} hm, ${loose(near,1).toFixed(1)} km Schotter.`:'Keine Route gefunden. '+err.slice(0,200);
@@ -682,6 +697,21 @@ function shiftDay(n){
   if(d!==$('dat').value){$('dat').value=d;weather()}
 }
 $('dPrev').onclick=()=>shiftDay(-1);$('dNext').onclick=()=>shiftDay(1);
+let page='home';
+function go2(name){
+  page=name;document.body.dataset.page=name;
+  $('title').textContent={home:'Meine Touren',loop:'Rundtour',ab:'Von A nach B',saved:'Gespeichert',easy:'Easy Mode'}[name];
+  if(name==='saved'){if(ctl)ctl.abort();reset();$('favbox').open=true}
+  if(name==='loop'||name==='ab'){
+    const want=name==='ab';
+    if(want!==ab)setMode(want);else if($('favbox').open)reset();
+    $('favbox').open=false;
+  }
+  window.scrollTo?.(0,0);
+  if(name!=='home'&&name!=='easy'){map.invalidateSize();if(line&&sel)map.fitBounds(line.getBounds(),{padding:[20,20]});else if(start)map.setView(start,11)}
+}
+for(const [id,n] of [['hLoop','loop'],['hAB','ab'],['hSaved','saved'],['hEasy','easy'],['back','home']])$(id).onclick=()=>go2(n);
+go2('home');
 const KEEP=['bike','prf','v','tk','th','dir','km','hm','in','im','ip','wind','avoid','paved','rep','calm','spur','twoway'];
 try{const k=JSON.parse(localStorage.rtS||'{}');for(const id of KEEP)if(id in k){const x=$(id);if(x.type==='checkbox')x.checked=k[id];else x.value=k[id]}}catch(e){}
 $('prf').disabled=$('pavedbox').hidden=$('bike').value==='gravel';$('km').disabled=$('tk').value==='x';$('hm').disabled=$('th').value==='x';
