@@ -121,8 +121,9 @@ body[data-page=home]>h1{display:none}
 body[data-step=bike]>:not(h1):not(#back):not(#homebtn):not(#easy){display:none!important}
 body[data-step=traffic]>:not(h1):not(#back):not(#homebtn):not(#easy){display:none!important}
 body[data-step=type]>:not(h1):not(#back):not(#homebtn):not(#easy){display:none!important}
-body[data-step=when]>:not(h1):not(#back):not(#homebtn):not(#form):not(#easybar){display:none!important}
+body[data-step=when]>:not(h1):not(#back):not(#homebtn):not(#form):not(#easybar):not(#days):not(#wloc){display:none!important}
 body[data-step=start]>:not(h1):not(#back):not(#homebtn):not(#map):not(#loc):not(.adr):not(#hit):not(#easybar):not(#abbar):not(.stoprow):not(#vinfo){display:none!important}
+body[data-step=goal]>:not(h1):not(#back):not(#homebtn):not(#map):not(#loc):not(.adr):not(#hit):not(#easybar):not(#abbar):not(.stoprow):not(#vinfo){display:none!important}
 body[data-step=dist]>:not(h1):not(#back):not(#homebtn):not(#form):not(#easybar){display:none!important}
 body[data-step=opts]>:not(h1):not(#back):not(#homebtn):not(#easy):not(#easybar){display:none!important}
 body[data-step=run]>:not(h1):not(#back):not(#homebtn):not(#msg){display:none!important}
@@ -130,7 +131,7 @@ body[data-step=result]>:not(h1):not(#back):not(#homebtn):not(#map):not(#msg):not
 body:not([data-page=easy]) #easybar{display:none!important}
 body[data-step=when] #form>:not(.f-when),body[data-step=dist] #form>:not(.f-dist){display:none!important}
 body[data-step=bike] :is(#eopts,#etype,#etraffic),body[data-step=type] :is(#eopts,#ebike,#etraffic),body[data-step=opts] :is(#ebike,#etype,#etraffic),body[data-step=traffic] :is(#ebike,#etype,#eopts){display:none}
-body[data-step=start]:not(.abmode) :is(#abbar,.stoprow,#vinfo){display:none!important}
+body[data-step=start]:not(.abmode) #abbar,body[data-step=start][data-want=ab] :is(.stoprow,#vinfo){display:none!important}
 body[data-page=easy]>h1{font-size:24px}
 body[data-page=easy]>h1 img{display:none}
 #ebike button,#etype button,#eopts button{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);border-radius:18px}
@@ -146,6 +147,8 @@ body{position:relative}
 body[data-page=home]>#homebtn{display:none!important}
 #etraffic button{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);border-radius:18px;padding:24px}
 #etraffic button.on{box-shadow:inset 0 0 0 2px var(--acc)}
+#days div.sel{background:#0a6cff33}
+body:not([data-step=when]) #wloc{display:none!important}
 </style>
 </head>
 <body data-page="home">
@@ -206,6 +209,7 @@ body[data-page=home]>#homebtn{display:none!important}
 <div id="wx" class="card"></div>
 <div class="seg nav"><button id="dPrev" aria-label="Tag zurück">‹ früher</button><button id="dNext" aria-label="Tag weiter">später ›</button></div>
 <div id="days" class="card"></div>
+<button id="wloc" class="sec" hidden>Wetter für meinen Standort anzeigen</button>
 <div id="list"></div>
 <p id="ivl" aria-live="polite"></p>
 <svg id="prof" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
@@ -239,12 +243,12 @@ const setStart=p=>{start=p;if(pin)pin.setLatLng(p);else pin=mark(p);$('msg').tex
 map.on('click',e=>{
   const p=[e.latlng.lat,e.latlng.lng];
   if(edit){addVia(p);return}
-  if(page==='saved'||(page==='easy'&&step!=='start'))return;
+  if(page==='saved'||(page==='easy'&&step!=='start'&&step!=='goal'))return;
   if(pick==='V'){addStop(p);return}
   if(ab&&pick==='B'){setDest(p);return}
   setStart(p);if(ab)setPick('B');weather();
 });
-$('loc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{setStart([p.coords.latitude,p.coords.longitude]);map.setView(start,12);weather()},()=>$('msg').textContent='Standort nicht verfügbar.');
+$('loc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{setStart([p.coords.latitude,p.coords.longitude]);map.setView(start,12);$('wloc').hidden=true;weather()},()=>{$('msg').textContent='Standort nicht verfügbar.';$('wloc').textContent='Standort nicht verfügbar. Wähle den Start im nächsten Schritt.'});
 const d=new Date(Date.now()+36e5-new Date().getTimezoneOffset()*6e4);
 if(d.getUTCHours()<8||d.getUTCHours()>14){if(d.getUTCHours()>14)d.setUTCDate(d.getUTCDate()+1);d.setUTCHours(10)}
 $('dat').value=d.toISOString().slice(0,10);$('tm').value=d.toISOString().slice(11,13)+':00';
@@ -580,11 +584,11 @@ async function weather(){
   $('wx').textContent='Lade Wetter …';wx=null;$('days').innerHTML='';
   try{
     const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${start[0]}&longitude=${start[1]}&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&forecast_days=16&timezone=auto`)).json();
-    const q=j.daily,first=q.time.indexOf(when().slice(0,10));
+    const q=j.daily,first=step==='when'?0:q.time.indexOf(when().slice(0,10));
     const pts=q.time.slice(first,first+4).map((x,n)=>(q.precipitation_probability_max[first+n]??100)+2*(q.wind_speed_10m_max[first+n]??50)),top=pts.indexOf(Math.min(...pts));
     if(first>=0)$('days').innerHTML=q.time.slice(first,first+4).map((day,n)=>{
       const k=first+n,val=(a,u)=>a[k]==null?'–':Math.round(a[k])+u,dir=q.wind_direction_10m_dominant[k];
-      return `<div data-d="${day}" class="${n===top?'best':''}"><small>${n===top?'Top':''}</small>${new Date(day+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}<b>${val(q.temperature_2m_max,'°')}</b>${val(q.temperature_2m_min,'°')}<br><svg class="i"><use href="#i-drop"/></svg> ${val(q.precipitation_probability_max,' %')}<br><svg class="i"><use href="#i-wind"/></svg> ${dir==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(dir/45)%8]} ${val(q.wind_speed_10m_max,'')}</div>`;
+      return `<div data-d="${day}" class="${n===top?'best':''}${day===$('dat').value?' sel':''}"><small>${n===top?'Top':''}</small>${new Date(day+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}<b>${val(q.temperature_2m_max,'°')}</b>${val(q.temperature_2m_min,'°')}<br><svg class="i"><use href="#i-drop"/></svg> ${val(q.precipitation_probability_max,' %')}<br><svg class="i"><use href="#i-wind"/></svg> ${dir==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(dir/45)%8]} ${val(q.wind_speed_10m_max,'')}</div>`;
     }).join('');
     const h=j.hourly,i=h.time.indexOf(when().slice(0,13)+':00');
     if(i<0){$('wx').textContent='Für diese Zeit gibt es keine Vorhersage.';return null}
@@ -705,7 +709,7 @@ function bikeButtons(){$('bR').className=$('bike').value==='road'?'on':'';$('bG'
 for(const [id,v] of [['bR','road'],['bG','gravel']])$(id).onclick=()=>{$('bike').value=v;$('bike').dispatchEvent(new Event('change',{bubbles:true}));bikeButtons()};
 async function findAddress(){
   const text=$('adr').value.trim();if(!text)return;
-  const goal=ab&&pick==='B',mid=ab&&pick==='V';
+  const goal=ab&&pick==='B',mid=pick==='V';
   $('hit').textContent='Suche Adresse …';
   try{
     const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q=${encodeURIComponent(text)}`);
@@ -715,7 +719,7 @@ async function findAddress(){
     const p=[+x.lat,+x.lon];
     if(mid)addStop(p);else if(goal)setDest(p);else{setStart(p);if(ab)setPick('B')}
     map.setView(p,13);
-    $('hit').textContent=`${mid?'Zwischenziel':goal?'Ziel':'Start'}: ${x.display_name}`;
+    $('hit').textContent=`${mid?(ab?'Zwischenziel':'Umkehrpunkt'):goal?'Ziel':'Start'}: ${x.display_name}`;
     $('adr').value='';$('adr').blur?.();
     if(!goal&&!mid)weather();
   }catch(e){$('hit').textContent='Adresssuche nicht erreichbar.'}
@@ -746,12 +750,12 @@ function go2(name){
   if(name!=='home'&&name!=='easy'){map.invalidateSize();if(line&&sel)map.fitBounds(line.getBounds(),{padding:[20,20]});else if(start)map.setView(start,11)}
 }
 for(const [id,n] of [['hLoop','loop'],['hAB','ab'],['hSaved','saved'],['hEasy','easy']])$(id).onclick=()=>go2(n);
-let step='',kept=null;
+let step='',kept=null,wantAB=false,savedStops=[];
 const EOPTS=[['twoway','Hin- und Rückweg möglichst verschieden'],['spur','Stichfahrten herausschneiden'],['paved','Kein Schotter'],['calm','Wenige Abbiegungen'],['wind','Gegen den Wind starten'],['avoid','Gespeicherte Strecken meiden']];
 const isOn=id=>id==='traffic'?$('prf').value!=='fastbike':$(id).checked;
 function drawOpts(){
   $('eopts').innerHTML='';
-  for(const [id,text] of EOPTS.filter(o=>!ab||!['twoway','spur','wind'].includes(o[0]))){
+  for(const [id,text] of EOPTS.filter(o=>ab?!['twoway','spur','wind'].includes(o[0]):!stops.length||!['spur','wind'].includes(o[0]))){
     const b=document.createElement('button');b.textContent=text;b.className=isOn(id)?'on':'';
     b.setAttribute?.('aria-pressed',isOn(id));
     b.onclick=()=>{
@@ -761,14 +765,16 @@ function drawOpts(){
     $('eopts').append(b);
   }
 }
-const STEPS={bike:'Was willst du fahren?',when:'Wann willst du fahren?',type:'Was für eine Tour?',traffic:'Wie viel Verkehr?',start:'Wo startest du?',dist:'Wie weit und wie hoch?',opts:'Was ist dir wichtig?',run:'Suche läuft',result:'Deine Runden'};
+const STEPS={bike:'Was willst du fahren?',when:'Wann willst du fahren?',type:'Was für eine Tour?',traffic:'Wie viel Verkehr?',start:'Wo startest du?',goal:'Wohin willst du?',dist:'Wie weit und wie hoch?',opts:'Was ist dir wichtig?',run:'Suche läuft',result:'Deine Runden'};
 function easyStep(x){
-  step=x;document.body.dataset.step=x;$('title').textContent=x==='start'&&ab?'Start und Ziel':STEPS[x];
+  step=x;document.body.dataset.step=x;if(x==='start'&&ab){savedStops=stops.slice();setMode(false)}
+  $('title').textContent=STEPS[x];
   $('enext').textContent=x==='opts'?'Runden suchen':'Weiter';
   if(x==='opts')drawOpts();
+  if(x==='when'){$('wloc').hidden=!!start;weather()}
   if(x==='traffic')for(const b of $('etraffic').children)b.className=b.dataset.v===$('prf').value?'on':'';
   window.scrollTo?.(0,0);
-  if(x==='start'||x==='result'){map.invalidateSize();if(x==='result'&&line&&sel)map.fitBounds(line.getBounds(),{padding:[20,20]});else if(start)map.setView(start,12)}
+  if(x==='start'||x==='goal'||x==='result'){map.invalidateSize();if(x==='result'&&line&&sel)map.fitBounds(line.getBounds(),{padding:[20,20]});else if(start)map.setView(start,12)}
 }
 let searching=null,runNo=0;
 async function easyRun(){
@@ -780,16 +786,19 @@ async function easyRun(){
   searching=$('go').onclick();await searching;
   if(me===runNo&&page==='easy')easyStep('result');
 }
-$('eR').onclick=()=>{$('bike').value='road';$('bike').onchange();bikeButtons();easyStep('when')};
-for(const [id,v] of [['eLoop',false],['eAB',true]])$(id).onclick=()=>{if(ab!==v)setMode(v);$('hit').textContent='';easyStep('start')};
+$('eR').onclick=()=>{$('bike').value='road';$('bike').onchange();bikeButtons();easyStep('type')};
+for(const [id,v] of [['eLoop',false],['eAB',true]])$(id).onclick=()=>{wantAB=v;document.body.dataset.want=v?'ab':'loop';if(!v)savedStops=[];else if(!ab){stops=[];drawStops()}setPick('A');$('hit').textContent='';easyStep('start')};
 $('etraffic').onclick=e=>{
   const b=e.target.closest('[data-v]');if(!b)return;
-  $('prf').value=b.dataset.v;$('prf').dispatchEvent?.(new Event('change',{bubbles:true}));easyStep(ab?'opts':'dist');
+  $('prf').value=b.dataset.v;$('prf').dispatchEvent?.(new Event('change',{bubbles:true}));easyStep(wantAB||stops.length?'opts':'dist');
 };
+$('wloc').onclick=()=>$('loc').onclick();
 $('homebtn').onclick=()=>go2('home');
 $('enext').onclick=()=>{
-  if(step==='when')easyStep('type');
-  else if(step==='start'){if(!start||(ab&&!dest)){$('hit').textContent=ab?'Bitte Start und Ziel wählen.':'Bitte zuerst einen Start wählen.';return}easyStep('traffic')}
+  if(step==='when')easyStep('traffic');
+  else if(step==='goal'){if(!start||!dest){$('hit').textContent='Bitte ein Ziel wählen.';return}easyStep('when')}
+  else if(step==='start'){if(!start){$('hit').textContent='Bitte zuerst einen Start wählen.';return}
+    if(wantAB){setMode(true);stops=savedStops;drawStops();easyStep('goal')}else easyStep('when')}
   else if(step==='dist'){const k=+$('km').value;if($('tk').value!=='x'&&!(k>=15&&k<=200)){alert('Bitte 15 bis 200 km eingeben.');return}easyStep('opts')}
   else if(step==='opts')easyRun();
 };
@@ -797,13 +806,13 @@ $('back').onclick=()=>{
   if(page!=='easy'||step==='bike')return go2('home');
   if(step==='run'){runNo++;if(ctl)ctl.abort()}
   if(edit)stopEdit();
-  easyStep({when:'bike',type:'when',start:'type',traffic:'start',dist:'traffic',opts:ab?'traffic':'dist',run:'opts',result:'opts'}[step]);
+  easyStep({type:'bike',start:'type',goal:'start',when:wantAB?'goal':'start',traffic:'when',dist:'traffic',opts:wantAB||stops.length?'traffic':'dist',run:'opts',result:'opts'}[step]);
 };
 function enterEasy(){
   if(ab)setMode(false);else reset();
   stops=[];drawStops();setPick('A');
   kept={in:$('in').value,dir:$('dir').value};$('in').value=0;$('dir').value='';
-  easyStep('bike');
+  wantAB=false;savedStops=[];easyStep('bike');
 }
 function leaveEasy(){
   if(!kept)return;
