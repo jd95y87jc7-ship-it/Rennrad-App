@@ -168,6 +168,7 @@ details>.g+label{margin-top:12px}
 /* eigene Kästchen */
 details>label:has(>input[type=checkbox])>input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:24px;height:24px;padding:0;border:2px solid var(--mut);border-radius:7px;background:transparent}
 details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-color:var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/18px no-repeat}
+#home #hEasy{box-shadow:inset 0 0 0 3px var(--acc)}
 </style>
 </head>
 <body data-page="home">
@@ -175,7 +176,7 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 <button id="back">‹ Zurück</button>
 <button id="homebtn" aria-label="Zur Startseite"><svg class="i"><use href="#i-home"/></svg>Start</button>
 <h1><img src="icon.png" alt=""><span id="title">Rundtour</span></h1>
-<nav id="home"><button id="hLoop"><svg class="i"><use href="#i-loop"/></svg><span><b>Rundtour</b><small>Runde ab deinem Startpunkt</small></span></button><button id="hAB"><svg class="i"><use href="#i-ab"/></svg><span><b>Von A nach B</b><small>Start, Ziel und Zwischenziele</small></span></button><button id="hSaved"><svg class="i"><use href="#i-mark"/></svg><span><b>Gespeicherte Strecken</b><small>Ansehen, teilen, sichern</small></span></button><button id="hEasy"><svg class="i"><use href="#i-bolt"/></svg><span><b>Easy Mode</b><small>Schritt für Schritt zur Runde</small></span></button></nav>
+<nav id="home"><button id="hEasy"><svg class="i"><use href="#i-bolt"/></svg><span><b>Easy Mode</b><small>Schritt für Schritt zur Runde</small></span></button><button id="hLoop"><svg class="i"><use href="#i-loop"/></svg><span><b>Rundtour</b><small>Runde ab deinem Startpunkt</small></span></button><button id="hAB"><svg class="i"><use href="#i-ab"/></svg><span><b>Von A nach B</b><small>Start, Ziel und Zwischenziele</small></span></button><button id="hSaved"><svg class="i"><use href="#i-mark"/></svg><span><b>Gespeicherte Strecken</b><small>Ansehen, teilen, sichern</small></span></button></nav>
 <div id="easy"><div id="ebike"><button id="eR"><svg class="i"><use href="#i-road"/></svg><b>Rennrad</b></button><button id="eG"><svg class="i"><use href="#i-gravel"/></svg><b>Gravel</b></button></div><div id="etype"><button id="eLoop"><svg class="i"><use href="#i-loop"/></svg><b>Rundtour</b></button><button id="eAB"><svg class="i"><use href="#i-ab"/></svg><b>Von A nach B</b></button></div><div id="etraffic"><button data-v="fastbike-lowtraffic"><b>Wenig Verkehr</b></button><button data-v="fastbike-verylowtraffic"><b>Sehr wenig Verkehr</b></button><button data-v="fastbike"><b>Egal (schnell)</b></button></div><div id="eopts"></div></div>
 
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
