@@ -169,6 +169,13 @@ details>.g+label{margin-top:12px}
 details>label:has(>input[type=checkbox])>input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:24px;height:24px;padding:0;border:2px solid var(--mut);border-radius:7px;background:transparent}
 details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-color:var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/18px no-repeat}
 #home #hEasy{box-shadow:inset 0 0 0 3px var(--acc)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.meta label{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:15px;color:var(--fg)}
+.meta input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--mut);border-radius:7px;background:transparent}
+.meta input[type=checkbox]:checked{background:#30a46c;border-color:#30a46c}
+.meta input[type=checkbox]:checked::after{content:"";display:block;width:6px;height:12px;margin:2px auto 0;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.meta select{margin:0}
+.meta textarea{grid-column:1/-1;width:100%;box-sizing:border-box;padding:10px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;resize:vertical}
 </style>
 </head>
 <body data-page="home">
@@ -724,6 +731,10 @@ function store(f){
   try{localStorage.favs=JSON.stringify(f.map(x=>({...x,msgs:[]})))}catch(e){ok=false;$('msg').textContent='Speichern nicht möglich.'}
   renderFavs();return ok;
 }
+function patchFav(i,change){
+  const a=load();if(!a[i])return;a[i]={...a[i],...change};
+  try{localStorage.favs=JSON.stringify(a)}catch(e){$('msg').textContent='Speichern nicht möglich.'}
+}
 function renderFavs(){
   $('favs').innerHTML='';
   load().forEach((f,i)=>{
@@ -731,7 +742,18 @@ function renderFavs(){
     const del=document.createElement('button');del.textContent='Löschen';
     del.onclick=ev=>{ev.stopPropagation();const a=load();a.splice(i,1);store(a)};
     e.onclick=()=>{openFav=favKey(f);best=[f];$('list').innerHTML='';show(0);$('map').scrollIntoView({behavior:'smooth'})};
-    e.append(del);$('favs').append(e);
+    const meta=document.createElement('div');meta.className='meta';meta.onclick=ev=>ev.stopPropagation();
+    const done=document.createElement('input');done.type='checkbox';done.checked=!!f.done;
+    done.onchange=()=>patchFav(i,{done:done.checked});
+    const lab=document.createElement('label');lab.append(done,'Gefahren');
+    const rate=document.createElement('select');rate.setAttribute?.('aria-label','Bewertung');
+    for(const v of ['',0,1,2,3,4,5,6,7,8,9,10]){const o=document.createElement('option');o.value=String(v);o.textContent=v===''?'Bewertung':v+' / 10';rate.append(o)}
+    rate.value=f.rating==null?'':String(f.rating);
+    rate.onchange=()=>patchFav(i,{rating:rate.value===''?null:+rate.value});
+    const note=document.createElement('textarea');note.rows=2;note.placeholder='Notiz, z. B. Schotter bei km 23';note.value=f.note||'';
+    note.oninput=()=>patchFav(i,{note:note.value});
+    meta.append(lab,rate,note);
+    e.append(meta,del);$('favs').append(e);
   });
 }
 let openFav=null;
@@ -739,7 +761,7 @@ const favKey=f=>f.km+'/'+f.hm+'/'+f.pts.length;
 $('save').onclick=()=>{
   if(!sel)return;
   const all=load(),i=page==='saved'?all.findIndex(f=>favKey(f)===openFav):-1;
-  if(i<0)all.push(sel);else all[i]=sel;
+  if(i<0)all.push(sel);else{const {done,rating,note}=all[i];all[i]={...sel,done,rating,note}}
   openFav=favKey(sel);
   if(store(all))$('msg').textContent=i<0?'Strecke gespeichert.':'Änderung gespeichert.';
 };
