@@ -113,7 +113,7 @@ body{background:transparent}
 body>.seg:not(.stoprow):not(.nav){display:none}
 body:not([data-page=home]) #home,body:not([data-page=easy]) #easy{display:none!important}
 body[data-page=home]>:not(h1):not(#home){display:none!important}
-body[data-page=saved]>:not(h1):not(#back):not(#homebtn):not(#map):not(#favbox):not(#msg):not(#prof):not(#axis):not(#windinfo):not(#climbs):not(#gpx):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#save){display:none!important}
+body[data-page=saved]>:not(h1):not(#back):not(#homebtn):not(#map):not(#favbox):not(#msg):not(#prof):not(#axis):not(#windinfo):not(#climbs):not(#gpx):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#info):not(#infobox):not(#save){display:none!important}
 body[data-page=loop]>#favbox,body[data-page=ab]>#favbox{display:none!important}
 body[data-page=home]{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 body[data-page=home]>h1{display:none}
@@ -127,7 +127,7 @@ body[data-step=goal]>:not(h1):not(#back):not(#homebtn):not(#map):not(#loc):not(.
 body[data-step=dist]>:not(h1):not(#back):not(#homebtn):not(#form):not(#easybar){display:none!important}
 body[data-step=opts]>:not(h1):not(#back):not(#homebtn):not(#easy):not(#easybar){display:none!important}
 body[data-step=run]>:not(h1):not(#back):not(#homebtn):not(#msg){display:none!important}
-body[data-step=result]>:not(h1):not(#back):not(#homebtn):not(#map):not(#msg):not(#list):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#wx):not(#windinfo):not(#climbs):not(#prof):not(#axis):not(#gpx):not(#save):not(#days){display:none!important}
+body[data-step=result]>:not(h1):not(#back):not(#homebtn):not(#map):not(#msg):not(#list):not(#edit):not(#ebar):not(#cafe):not(#cafeinfo):not(#info):not(#infobox):not(#wx):not(#windinfo):not(#climbs):not(#prof):not(#axis):not(#gpx):not(#save):not(#days){display:none!important}
 body:not([data-page=easy]) #easybar{display:none!important}
 body[data-step=when] #form>:not(.f-when),body[data-step=dist] #form>:not(.f-dist){display:none!important}
 body[data-step=bike] :is(#eopts,#etype,#etraffic),body[data-step=type] :is(#eopts,#ebike,#etraffic),body[data-step=opts] :is(#ebike,#etype,#etraffic),body[data-step=traffic] :is(#ebike,#etype,#eopts){display:none}
@@ -176,6 +176,14 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 .meta input[type=checkbox]:checked::after{content:"";display:block;width:6px;height:12px;margin:2px auto 0;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .meta select{margin:0}
 .meta textarea{grid-column:1/-1;width:100%;box-sizing:border-box;padding:10px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;resize:vertical}
+#infobox:empty{display:none}
+#infobox{text-align:center}
+#infobox table{width:100%;border-collapse:collapse}
+#infobox th{text-align:left;font-weight:400}
+#infobox td{text-align:right;white-space:nowrap}
+#infobox th,#infobox td{padding:8px 2px;border-bottom:1px solid var(--line)}
+#infobox small{display:block;margin-top:8px;color:var(--mut)}
+#wx input[type=time]{display:inline-flex;width:auto;min-width:96px;height:38px;margin:2px 0 0;padding:4px 10px;font-weight:600;border-color:var(--acc)}
 </style>
 </head>
 <body data-page="home">
@@ -193,6 +201,8 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 <button id="edit" class="sec" hidden>Route anpassen</button>
 <button id="cafe" class="sec"><svg class="i"><use href="#i-cafe"/></svg>Cafés anzeigen</button>
 <p id="cafeinfo" aria-live="polite"></p>
+<button id="info" class="sec">Streckeninfos</button>
+<div id="infobox" class="card"></div>
 <div id="ebar" hidden><div class="seg"><button id="undo">Rückgängig</button><button id="done" class="on">Fertig</button></div><p id="ehint" aria-live="polite"></p></div>
 <div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec"><svg class="i"><use href="#i-swap"/></svg>Start und Ziel tauschen</button></div>
 <div class="adr ab"><input id="adr" type="search" placeholder="Adresse oder Ort eingeben" enterkeyhint="search" autocomplete="street-address" aria-label="Adresse"><button id="find">Suchen</button></div>
@@ -329,30 +339,45 @@ async function timed(url,opts={},ms=30000){
   try{return await fetch(url,{...opts,signal:c.signal})}
   catch(e){throw late?Error('Der Server antwortet nicht.'):e}
 }
+const WAYS=['Bundesstraße','Landesstraße','Kreisstraße','Nebenstraße','Radweg','Feld-/Waldweg','Pfad/Fußweg','Sonstiges'];
+function wayType(t){
+  const h=(/(?:^| )highway=(\w+)/.exec(t)||[])[1]||'',k=h.replace('_link','');
+  if(['motorway','trunk','primary'].includes(k))return 1;
+  if(k==='secondary')return 2;
+  if(k==='tertiary')return 3;
+  if(['unclassified','residential','living_street','service','road'].includes(k))return 4;
+  if(k==='cycleway'||(['path','footway','pedestrian'].includes(k)&&/bicycle=designated/.test(t)))return 5;
+  if(k==='track')return 6;
+  if(['path','footway','pedestrian','steps','bridleway'].includes(k))return 7;
+  return 8;
+}
 async function route(radius,dir,alt,via){
   const prof=$('bike').value==='gravel'?'gravel':$('prf').value;
-  const u=via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=${alt||0}&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&format=geojson`;
+  const u=via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=${alt||0}&profile:allow_ferries=0&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&profile:allow_ferries=0&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&profile:allow_ferries=0&format=geojson`;
   const r=await timed(u,{signal:ctl?.signal},45000);
   if(!r.ok)throw Error(await r.text());
   const f=(await r.json()).features[0];
   const raw=f.geometry.coordinates.map(p=>p.slice(0,3)),msgs=f.properties.messages||[];
   const h=msgs[0]||[],t=h.indexOf('WayTags'),dd=h.indexOf('Distance');
+  // Sicherung: Routen mit Fähre immer verwerfen
+  if(msgs.slice(1).some(m=>/(^| )route=ferry/.test(m[t]||'')))throw Error('Nur Strecken mit Fähre gefunden.');
   let at=0,i=0,done=0;
   for(const m of msgs.slice(1)){
-    at+=m[dd]/1000;const flag=surf(m[t]||'');
-    while(i<raw.length&&done<=at+.005){raw[i][3]=flag;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
+    at+=m[dd]/1000;const flag=surf(m[t]||''),way=wayType(m[t]||'');
+    while(i<raw.length&&done<=at+.005){raw[i][3]=flag;raw[i][4]=way;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
   }
   const pts=alt!=null||via||!$('spur').checked?raw:trim(raw);
   return{km:Math.max(0,f.properties['track-length']/1000-(lenKm(raw)-lenKm(pts))),hm:Math.max(0,Math.round(+f.properties['filtered ascend']-(climb(raw)-climb(pts)))),pts,dir,radius};
 }
 
-function render(at=0){
+function render(at=0,keep=false){
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
     e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b>${r.same!=null?`<small>ca. ${Math.round(r.same*100)} % Hin- und Rückweg gleich</small>`:''}<small>ca. ${turns(r).toFixed(1)} Abbiegungen je km</small><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(rideHours(r.km,r.hm)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
     e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
   });
-  if(best.length)show(at);
+  if(keep)[...$('list').children].forEach((e,j)=>e.classList.toggle('on',j===at));
+  else if(best.length)show(at);
 }
 let dest=null,destPin=null,ab=false,pick='A';
 const setDest=p=>{dest=p;if(destPin)destPin.setLatLng(p);else destPin=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#30a46c',fillOpacity:1}).bindTooltip('Ziel',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);$('msg').textContent=''};
@@ -366,7 +391,7 @@ function drawStops(){
 }
 function addStop(p){if(ab)stops.push(p);else{stops=[p];setPick('A')}drawStops()}
 function setPick(x){pick=x;$('pV').className=x==='V'?'on':'';$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
-function reset(){best=[];sel=null;cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
+function reset(){best=[];sel=null;$('infobox').innerHTML='';cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
 function setMode(x){
   if(ctl)ctl.abort();
   ab=x;stops=[];drawStops();$('pV').textContent=x?'Zwischenziele setzen':'Umkehrpunkt setzen';reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
@@ -441,7 +466,7 @@ $('go').onclick=async()=>{
   try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
   ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
-  sel=null;stopEdit();cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
+  sel=null;$('infobox').innerHTML='';stopEdit();cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
@@ -553,7 +578,7 @@ async function recalc(via){
     $('ehint').textContent=`Neu: ${next.km.toFixed(1)} km · ${next.hm} hm · ${loose(next,1).toFixed(1)} km Schotter`;
   }catch(e){
     if(edit!==me)return;
-    me.via=old.via;$('ehint').textContent='Dorthin ging keine Route. Zieh den Punkt näher an eine Straße.';
+    me.via=old.via;$('ehint').textContent=/Fähre/.test(e.message)?'Dorthin ginge es nur mit Fähre. Wähle einen anderen Punkt.':'Dorthin ging keine Route. Zieh den Punkt näher an eine Straße.';
   }
   me.busy=false;drawHandles();
 }
@@ -563,6 +588,10 @@ function addVia(p){
   v.splice(i,0,p);recalc(v);
 }
 $('edit').onclick=startEdit;
+$('info').onclick=()=>{
+  if(!sel){$('infobox').innerHTML='<small>Erst eine Route suchen.</small>';return}
+  infoOn=!infoOn;$('info').className=infoOn?'':'sec';routeInfo();
+};
 $('cafe').onclick=()=>{
   if(!sel){$('cafeinfo').textContent='Erst eine Route suchen.';return}
   cafesOn=!cafesOn;$('cafe').className=cafesOn?'':'sec';cafes();
@@ -611,6 +640,14 @@ function selfSame(p){
   sameCache.set(p,x);return x;
 }
 const differs=x=>!$('twoway').checked||selfSame(x.pts)<=.3;
+let infoOn=false;
+function routeInfo(){
+  $('infobox').innerHTML='';
+  if(!infoOn||!sel)return;
+  const km=WAYS.map(()=>0);let total=0;
+  sel.pts.forEach((p,i)=>{if(!i||!p[4])return;const d=km2(sel.pts[i-1],p);km[p[4]-1]+=d;total+=d});
+  $('infobox').innerHTML=total?'<table>'+km.map((v,i)=>v<.05?'':`<tr><th>${WAYS[i]}</th><td>${v.toFixed(1)} km</td><td>${Math.round(v/total*100)} %</td></tr>`).join('')+'</table><small>Einteilung nach OpenStreetMap, Näherung.</small>':'<small>Keine Angaben. Bitte die Strecke neu suchen.</small>';
+}
 function show(i){
   if(edit&&best[i]!==edit.route)stopEdit();
   marks=[];
@@ -621,7 +658,7 @@ function show(i){
   best.forEach((o,j)=>{if(j!==i)L.polyline(o.pts.map(p=>[p[1],p[0]]),{color:'#888',weight:4,opacity:.7}).on('click',ev=>{L.DomEvent.stopPropagation(ev);show(j)}).addTo(others)});
   line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
   if(!edit)map.fitBounds(line.getBounds(),{padding:[20,20]});
-  profile();climbs();wind();cafes();weather();
+  profile();climbs();wind();cafes();weather();routeInfo();
   $('gpx').hidden=$('save').hidden=false;$('edit').hidden=!!edit;
   intervals(sel);
 }
@@ -650,7 +687,7 @@ async function weather(){
     const from8=['N','NO','O','SO','S','SW','W','NW'];
     const val=(x,u)=>x==null?'–':Math.round(x)+u;
     const row=(icon,name,key,u,warn,extra)=>`<tr><th><svg class="i"><use href="#i-${icon}"/></svg>${name}</th>${[i,end].map(k=>`<td class="${h[key][k]>=warn?'warn':''}">${extra?from8[Math.round(h.wind_direction_10m[k]/45)%8]+' ':''}${val(h[key][k],u)}</td>`).join('')}</tr>`;
-    $('wx').innerHTML=`<table><tr><th></th><td><small>Start</small>${clock(new Date(from))}</td><td><small>Ankunft</small>${clock(arrive)}</td></tr>${row('temp','Temperatur','temperature_2m','°',99)}${row('drop','Regenrisiko','precipitation_probability',' %',50)}${row('wind','Wind (km/h)','wind_speed_10m','',30,true)}${row('gust','Böen (km/h)','wind_gusts_10m','',40)}</table>`+(set&&arrive.getTime()>new Date(set).getTime()-18e5?`<p class="warn">Achtung: Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.</p>`:'');
+    $('wx').innerHTML=`<table><tr><th></th><td><small>Start</small>${step==='result'?`<input type="time" value="${$('tm').value}" aria-label="Startzeit">`:clock(new Date(from))}</td><td><small>Ankunft</small>${clock(arrive)}</td></tr>${row('temp','Temperatur','temperature_2m','°',99)}${row('drop','Regenrisiko','precipitation_probability',' %',50)}${row('wind','Wind (km/h)','wind_speed_10m','',30,true)}${row('gust','Böen (km/h)','wind_gusts_10m','',40)}</table>`+(set&&arrive.getTime()>new Date(set).getTime()-18e5?`<p class="warn">Achtung: Licht mitnehmen, Sonnenuntergang ${set.slice(11)}.</p>`:'');
     wx={h,i};wind();
     return h.wind_direction_10m[i];
   }catch(e){$('wx').textContent='Wetter nicht erreichbar.';return null}
@@ -871,6 +908,11 @@ $('etraffic').onclick=e=>{
   $('prf').value=b.dataset.v;$('prf').dispatchEvent?.(new Event('change',{bubbles:true}));easyStep(wantAB||stops.length?'opts':'dist');
 };
 $('wloc').onclick=()=>$('loc').onclick();
+$('wx').onfocusout=e=>{
+  const t=e.target;if(t.type!=='time'||!t.value||t.value===$('tm').value)return;
+  $('tm').value=t.value;weather();
+  if(best.length){$('list').innerHTML='';render(best.indexOf(sel),true)}
+};
 $('homebtn').onclick=()=>go2('home');
 $('eG').onclick=()=>{$('bike').value='gravel';$('bike').onchange();bikeButtons();easyStep('type')};
 $('enext').onclick=()=>{
