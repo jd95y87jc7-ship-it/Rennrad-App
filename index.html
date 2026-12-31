@@ -185,6 +185,8 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 #infobox small{display:block;margin-top:8px;color:var(--mut)}
 #wx input[type=time]{display:inline-flex;width:auto;min-width:96px;height:38px;margin:2px 0 0;padding:4px 10px;font-weight:600;border-color:var(--acc)}
 .i.full{fill:currentColor}
+#infobox tr[data-w]{cursor:pointer}
+#infobox tr.on th,#infobox tr.on td{color:#ff5cc0;font-weight:700}
 </style>
 </head>
 <body data-page="home">
@@ -392,7 +394,7 @@ function drawStops(){
 }
 function addStop(p){if(ab)stops.push(p);else{stops=[p];setPick('A')}drawStops()}
 function setPick(x){pick=x;$('pV').className=x==='V'?'on':'';$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
-function reset(){best=[];sel=null;$('infobox').innerHTML='';cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
+function reset(){best=[];sel=null;showWay(0);$('infobox').innerHTML='';cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
 function setMode(x){
   if(ctl)ctl.abort();
   ab=x;stops=[];drawStops();$('pV').textContent=x?'Zwischenziele setzen':'Umkehrpunkt setzen';reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
@@ -467,7 +469,7 @@ $('go').onclick=async()=>{
   try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
   ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
-  sel=null;$('infobox').innerHTML='';stopEdit();cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
+  sel=null;showWay(0);$('infobox').innerHTML='';stopEdit();cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
@@ -589,6 +591,13 @@ function addVia(p){
   v.splice(i,0,p);recalc(v);
 }
 $('edit').onclick=startEdit;
+$('infobox').onclick=e=>{
+  const row=e.target.closest('[data-w]');if(!row)return;
+  const k=+row.dataset.w,on=wayShown!==k;
+  showWay(on?k:0);
+  for(const x of $('infobox').querySelectorAll('[data-w]'))x.classList.toggle('on',on&&x===row);
+  if(on)$('map').scrollIntoView({behavior:'smooth'});
+};
 $('info').onclick=()=>{
   if(!sel){$('infobox').innerHTML='<small>Erst eine Route suchen.</small>';return}
   infoOn=!infoOn;$('info').className=infoOn?'':'sec';routeInfo();
@@ -641,13 +650,24 @@ function selfSame(p){
   sameCache.set(p,x);return x;
 }
 const differs=x=>!$('twoway').checked||selfSame(x.pts)<=.3;
-let infoOn=false;
+let infoOn=false,wayShown=0;
+const wayLayer=L.layerGroup().addTo(map);
+function showWay(k){
+  wayLayer.clearLayers();wayShown=k;
+  if(!k||!sel)return;
+  let part=[];
+  const flush=()=>{if(part.length>1)L.polyline(part,{color:'#d6249f',weight:8,interactive:false}).addTo(wayLayer);part=[]};
+  sel.pts.forEach((p,i)=>{
+    if(i&&p[4]===k){const a=sel.pts[i-1];if(!part.length)part.push([a[1],a[0]]);part.push([p[1],p[0]])}else flush();
+  });
+  flush();
+}
 function routeInfo(){
-  $('infobox').innerHTML='';
+  showWay(0);$('infobox').innerHTML='';
   if(!infoOn||!sel)return;
   const km=WAYS.map(()=>0);let total=0;
   sel.pts.forEach((p,i)=>{if(!i||!p[4])return;const d=km2(sel.pts[i-1],p);km[p[4]-1]+=d;total+=d});
-  $('infobox').innerHTML=total?'<table>'+km.map((v,i)=>v<.05?'':`<tr><th>${WAYS[i]}</th><td>${v.toFixed(1)} km</td><td>${Math.round(v/total*100)} %</td></tr>`).join('')+'</table><small>Einteilung nach OpenStreetMap, Näherung.</small>':'<small>Keine Angaben. Bitte die Strecke neu suchen.</small>';
+  $('infobox').innerHTML=total?'<table>'+km.map((v,i)=>v<.05?'':`<tr data-w="${i+1}"><th>${WAYS[i]}</th><td>${v.toFixed(1)} km</td><td>${Math.round(v/total*100)} %</td></tr>`).join('')+'</table><small>Zeile antippen zeigt die Abschnitte auf der Karte. Einteilung nach OpenStreetMap, Näherung.</small>':'<small>Keine Angaben. Bitte die Strecke neu suchen.</small>';
 }
 function show(i){
   if(edit&&best[i]!==edit.route)stopEdit();
