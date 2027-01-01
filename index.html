@@ -187,6 +187,13 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 .i.full{fill:currentColor}
 #infobox tr[data-w]{cursor:pointer}
 #infobox tr.on th,#infobox tr.on td{color:#ff5cc0;font-weight:700}
+#infobox .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+#infobox .card{padding:10px}
+#infobox h4{margin:0 0 4px;font-size:15px}
+#infobox th{text-align:center;font-size:14px;font-weight:600}
+#infobox th small{margin:2px 0 0;font-size:12px;font-weight:400}
+#infobox tr.on th small{color:#ff5cc0}
+#infobox .card>small{font-size:12px}
 </style>
 </head>
 <body data-page="home">
@@ -205,7 +212,7 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 <button id="cafe" class="sec"><svg class="i"><use href="#i-cafe"/></svg>Cafés anzeigen</button>
 <p id="cafeinfo" aria-live="polite"></p>
 <button id="info" class="sec">Streckeninfos</button>
-<div id="infobox" class="card"></div>
+<div id="infobox"></div>
 <div id="ebar" hidden><div class="seg"><button id="undo">Rückgängig</button><button id="done" class="on">Fertig</button></div><p id="ehint" aria-live="polite"></p></div>
 <div id="abbar" class="ab"><div class="seg"><button id="pA" class="on">Tippen setzt Start</button><button id="pB">Tippen setzt Ziel</button></div><button id="swap" class="sec"><svg class="i"><use href="#i-swap"/></svg>Start und Ziel tauschen</button></div>
 <div class="adr ab"><input id="adr" type="search" placeholder="Adresse oder Ort eingeben" enterkeyhint="search" autocomplete="street-address" aria-label="Adresse"><button id="find">Suchen</button></div>
@@ -512,12 +519,13 @@ function profile(){
 }
 let wx=null;
 const windLayer=L.layerGroup().addTo(map);
-function climbs(){
+// Anstiege ab 500 m Länge und 3 % Durchschnittssteigung
+function climbList(){
   const q=resample(sel.pts),out=[];
   const add=(a,b)=>{
     while(a+3<b&&q[a+3][2]-q[a][2]<6)a++;
     const up=q[b][2]-q[a][2],len=(b-a)/10;
-    if(up>=30&&len>=.5&&up/len/10>=3)out.push(`km ${q[a][3].toFixed(1)}: ${len.toFixed(1)} km mit Ø ${(up/len/10).toFixed(1)} % (${Math.round(up)} hm)`);
+    if(len>=.5&&up/len/10>=3)out.push({from:q[a][3],len,grade:up/len/10,up:Math.round(up)});
   };
   let lo=0,hi=0;
   q.forEach((p,i)=>{
@@ -526,8 +534,9 @@ function climbs(){
     if(p[2]<q[lo][2]&&hi===lo)lo=hi=i;
   });
   add(lo,hi);
-  $('climbs').textContent=out.length?'Anstiege\n'+out.join('\n'):'Keine nennenswerten Anstiege';
+  return out;
 }
+function climbs(){$('climbs').textContent=''}
 function wind(){
   windLayer.clearLayers();$('windinfo').textContent='';
   if(!sel||!wx)return;
@@ -667,7 +676,10 @@ function routeInfo(){
   if(!infoOn||!sel)return;
   const km=WAYS.map(()=>0);let total=0;
   sel.pts.forEach((p,i)=>{if(!i||!p[4])return;const d=km2(sel.pts[i-1],p);km[p[4]-1]+=d;total+=d});
-  $('infobox').innerHTML=total?'<table>'+km.map((v,i)=>v<.05?'':`<tr data-w="${i+1}"><th>${WAYS[i]}</th><td>${v.toFixed(1)} km</td><td>${Math.round(v/total*100)} %</td></tr>`).join('')+'</table><small>Zeile antippen zeigt die Abschnitte auf der Karte. Einteilung nach OpenStreetMap, Näherung.</small>':'<small>Keine Angaben. Bitte die Strecke neu suchen.</small>';
+  const de=(v,n=1)=>v.toFixed(n).replace('.',',');
+  const ways=total?km.map((v,i)=>v<.05?'':`<tr data-w="${i+1}"><th>${WAYS[i]}<small>${de(v)} km · ${Math.round(v/total*100)} %</small></th></tr>`).join(''):'';
+  const hills=climbList().map(c=>`<tr><th>km ${de(c.from)}<small>${de(c.len)} km · Ø ${de(c.grade)} % · ${c.up} hm</small></th></tr>`).join('');
+  $('infobox').innerHTML=`<div class="cols"><div class="card"><h4>Straßen</h4>${ways?`<table>${ways}</table><small>Antippen zeigt sie auf der Karte.</small>`:'<small>Keine Angaben. Bitte neu suchen.</small>'}</div><div class="card"><h4>Anstiege</h4>${hills?`<table>${hills}</table>`:'<small>Keine ab 500 m und 3 %.</small>'}</div></div>`;
 }
 function show(i){
   if(edit&&best[i]!==edit.route)stopEdit();
