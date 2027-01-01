@@ -328,6 +328,11 @@ const targetKm=()=>stops.length&&start&&(!ab||dest)?chain():ab&&start&&dest?km2(
 $('tk').onchange=()=>{$('km').disabled=$('tk').value==='x'};
 $('th').onchange=()=>{$('hm').disabled=$('th').value==='x'};
 let ctl=null;
+// Schmale, lange Runde: zwei Punkte auf dem Weg und ein Wendeziel in Richtung bearing, dist in km Luftlinie
+function elongated(bearing,dist){
+  const at=(angle,d)=>{const a=angle*Math.PI/180;return[start[0]+d*Math.cos(a)/111.2,start[1]+d*Math.sin(a)/(111.2*Math.cos(start[0]*Math.PI/180))]};
+  return route(0,Math.round((bearing+360)%360),null,[start,at(bearing-18,dist*.7),at(bearing,dist),at(bearing+18,dist*.7),start],true);
+}
 const lenKm=p=>p.reduce((a,x,i)=>i?a+km2(p[i-1],x):0,0);
 function climb(p){let ref=p[0][2],up=0;for(const x of p){if(x[2]>ref+8){up+=x[2]-ref;ref=x[2]}else if(x[2]<ref-8)ref=x[2]}return up}
 // Stichfahrten: kommt die Route nach kurzer Strecke zum selben Punkt zurück, fällt das Stück weg
@@ -366,10 +371,10 @@ function wayType(t){
   if(['path','footway','pedestrian','steps','bridleway'].includes(k))return 7;
   return 8;
 }
-async function route(radius,dir,alt,via){
+async function route(radius,dir,alt,via,steep){
   const prof=$('bike').value==='gravel'?'gravel':$('prf').value;
   // Viele Höhenmeter gewünscht: BRouter soll Anstiege nicht meiden
-  const hilly=!via&&alt==null&&$('th').value!=='x'&&+$('hm').value/targetKm()>=10;
+  const hilly=steep||!via&&alt==null&&$('th').value!=='x'&&+$('hm').value/targetKm()>=10;
   const u=(via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=${alt||0}&profile:allow_ferries=0&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&profile:allow_ferries=0&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&profile:allow_ferries=0&format=geojson`)+(hilly?'&profile:consider_elevation=0':'');
   const r=await timed(u,{signal:ctl?.signal},45000);
   if(!r.ok)throw Error(await r.text());
@@ -383,7 +388,7 @@ async function route(radius,dir,alt,via){
     at+=m[dd]/1000;const flag=surf(m[t]||''),way=wayType(m[t]||'');
     while(i<raw.length&&done<=at+.005){raw[i][3]=flag;raw[i][4]=way;i++;if(i<raw.length)done+=km2(raw[i-1],raw[i])}
   }
-  const pts=alt!=null||via||!$('spur').checked?raw:trim(raw);
+  const pts=alt!=null||via&&!steep||!$('spur').checked?raw:trim(raw);
   return{km:Math.max(0,f.properties['track-length']/1000-(lenKm(raw)-lenKm(pts))),hm:Math.max(0,Math.round(+f.properties['filtered ascend']-(climb(raw)-climb(pts)))),pts,dir,radius};
 }
 
@@ -491,6 +496,22 @@ $('go').onclick=async()=>{
   const dirs=v===''?[...first,...[...Array(12)].map((x,i)=>i*30).filter(d=>first.every(f=>Math.abs((f-d+540)%360-180)>15))]:[0,-20,20,-40,40,-60,60].map(o=>(+v+o+360)%360);
   const all=[];let err='',slow=0;
   const fits=r=>Math.abs(r.hm-hm)<=th&&Math.abs(r.km-km)<=tk&&($('bike').value==='gravel'||!$('paved').checked||loose(r,1)<=.1);
+  if(th<Infinity&&hm/km>=10){
+    const far=v===''?[180,225,135,270,90,315,45,0]:[0,-20,20,-40,40].map(o=>+v+o);
+    for(const [i,b] of far.entries()){
+      if(ctl.signal.aborted||slow>=3)break;
+      if(new Set(all.filter(x=>fits(x)&&differs(x)).map(q=>q.dir)).size>=3)break;
+      $('msg').innerHTML=`Suche lang gezogene Runden … Richtung ${i+1} von ${far.length}<progress max="${far.length}" value="${i+1}"></progress>`;
+      try{
+        let dist=km/3;
+        for(let n=0;n<3&&!ctl.signal.aborted;n++){
+          const x=await elongated(b,dist);all.push(x);
+          if(Math.abs(x.km-km)<=tk)break;
+          dist*=km/x.km;
+        }
+      }catch(e){err=e.message;if(/antwortet nicht/.test(err))slow++}
+    }
+  }
   for(const [i,dir] of dirs.entries()){
     if(ctl.signal.aborted)break;
     if(!$('calm').checked&&new Set(all.filter(x=>fits(x)&&differs(x)).map(q=>q.dir)).size>=3)break;
