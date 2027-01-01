@@ -187,13 +187,18 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 .i.full{fill:currentColor}
 #infobox tr[data-w]{cursor:pointer}
 #infobox tr.on th,#infobox tr.on td{color:#ff5cc0;font-weight:700}
-#infobox .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
-#infobox .card{padding:10px}
-#infobox h4{margin:0 0 4px;font-size:15px}
-#infobox th{text-align:center;font-size:14px;font-weight:600}
-#infobox th small{margin:2px 0 0;font-size:12px;font-weight:400}
+:root{--tab:#fff}
+@media(prefers-color-scheme:dark){:root{--tab:#161d2b}}
+#infobox{margin-top:10px}
+#infobox .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+#infobox .tabs button{margin:0 0 8px;padding:10px;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:12px}
+#infobox .tabs button.on{position:relative;z-index:1;margin:0 0 -1px;padding:10px 10px 19px;background:var(--tab);color:var(--acc);border-bottom:0;border-radius:14px 14px 0 0}
+#infobox .panel{background:var(--tab);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#infobox .panel.l{border-top-left-radius:0}
+#infobox .panel.r{border-top-right-radius:0}
+#infobox th{text-align:center;font-weight:600}
+#infobox th small{margin:2px 0 0;font-size:13px;font-weight:400}
 #infobox tr.on th small{color:#ff5cc0}
-#infobox .card>small{font-size:12px}
 </style>
 </head>
 <body data-page="home">
@@ -601,6 +606,8 @@ function addVia(p){
 }
 $('edit').onclick=startEdit;
 $('infobox').onclick=e=>{
+  const tab=e.target.closest('[data-tab]');
+  if(tab){infoTab=tab.dataset.tab;routeInfo();return}
   const row=e.target.closest('[data-w]');if(!row)return;
   const k=+row.dataset.w,on=wayShown!==k;
   showWay(on?k:0);
@@ -659,7 +666,7 @@ function selfSame(p){
   sameCache.set(p,x);return x;
 }
 const differs=x=>!$('twoway').checked||selfSame(x.pts)<=.3;
-let infoOn=false,wayShown=0;
+let infoOn=false,wayShown=0,infoTab='ways';
 const wayLayer=L.layerGroup().addTo(map);
 function showWay(k){
   wayLayer.clearLayers();wayShown=k;
@@ -679,7 +686,10 @@ function routeInfo(){
   const de=(v,n=1)=>v.toFixed(n).replace('.',',');
   const ways=total?km.map((v,i)=>v<.05?'':`<tr data-w="${i+1}"><th>${WAYS[i]}<small>${de(v)} km · ${Math.round(v/total*100)} %</small></th></tr>`).join(''):'';
   const hills=climbList().map(c=>`<tr><th>km ${de(c.from)}<small>${de(c.len)} km · Ø ${de(c.grade)} % · ${c.up} hm</small></th></tr>`).join('');
-  $('infobox').innerHTML=`<div class="cols"><div class="card"><h4>Straßen</h4>${ways?`<table>${ways}</table><small>Antippen zeigt sie auf der Karte.</small>`:'<small>Keine Angaben. Bitte neu suchen.</small>'}</div><div class="card"><h4>Anstiege</h4>${hills?`<table>${hills}</table>`:'<small>Keine ab 500 m und 3 %.</small>'}</div></div>`;
+  const w=infoTab==='ways';
+  const body=w?(ways?`<table>${ways}</table><small>Zeile antippen zeigt die Abschnitte auf der Karte.</small>`:'<small>Keine Angaben. Bitte die Strecke neu suchen.</small>')
+    :(hills?`<table>${hills}</table>`:'<small>Keine Anstiege ab 500 m und 3 %.</small>');
+  $('infobox').innerHTML=`<div class="tabs"><button data-tab="ways" class="${w?'on':''}">Straßen</button><button data-tab="hills" class="${w?'':'on'}">Anstiege</button></div><div class="panel ${w?'l':'r'}">${body}</div>`;
 }
 function show(i){
   if(edit&&best[i]!==edit.route)stopEdit();
