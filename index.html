@@ -104,7 +104,7 @@ body{background:transparent}
 .stoprow{margin:10px 0 0}
 #vinfo{margin:6px 4px 0;font-size:13px;color:var(--mut)}
 #vinfo:empty{display:none}
-.stop{background:#ff8a1f;color:#fff;border:2px solid #fff;border-radius:50%;font:700 14px system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #0008}
+.wpt{background:#ff8a1f;color:#fff;border:2px solid #fff;border-radius:50%;font:700 14px system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #0008}
 #back{width:auto;margin:10px 0 0;padding:8px 14px;background:var(--card);color:var(--acc)}
 #home button{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);color:var(--fg);padding:22px 18px;margin-top:12px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
 #home .i{width:34px;height:34px;color:var(--acc);margin:0;flex:none}
@@ -368,7 +368,9 @@ function wayType(t){
 }
 async function route(radius,dir,alt,via){
   const prof=$('bike').value==='gravel'?'gravel':$('prf').value;
-  const u=via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=${alt||0}&profile:allow_ferries=0&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&profile:allow_ferries=0&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&profile:allow_ferries=0&format=geojson`;
+  // Viele Höhenmeter gewünscht: BRouter soll Anstiege nicht meiden
+  const hilly=!via&&alt==null&&$('th').value!=='x'&&+$('hm').value/targetKm()>=10;
+  const u=(via?`https://brouter.de/brouter?lonlats=${via.map(p=>p[1]+','+p[0]).join('|')}&profile=${prof}&alternativeidx=${alt||0}&profile:allow_ferries=0&format=geojson`:alt!=null?`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}|${dest[1]},${dest[0]}&profile=${prof}&alternativeidx=${alt}&profile:allow_ferries=0&format=geojson`:`https://brouter.de/brouter?lonlats=${start[1]},${start[0]}&profile=${$('bike').value==='gravel'?'gravel':$('prf').value}&engineMode=4&roundTripDistance=${Math.round(radius)}&direction=${dir}&alternativeidx=0&profile:allow_ferries=0&format=geojson`)+(hilly?'&profile:consider_elevation=0':'');
   const r=await timed(u,{signal:ctl?.signal},45000);
   if(!r.ok)throw Error(await r.text());
   const f=(await r.json()).features[0];
@@ -400,7 +402,7 @@ let stops=[];
 const stopLayer=L.layerGroup().addTo(map);
 function drawStops(){
   stopLayer.clearLayers();
-  stops.forEach((p,i)=>L.marker(p,{icon:L.divIcon({className:'stop',html:String(i+1),iconSize:[26,26]})}).on('click',()=>{stops.splice(i,1);drawStops()}).addTo(stopLayer));
+  stops.forEach((p,i)=>L.marker(p,{icon:L.divIcon({className:'wpt',html:String(i+1),iconSize:[26,26]})}).on('click',()=>{stops.splice(i,1);drawStops()}).addTo(stopLayer));
   $('vclear').hidden=!stops.length;
   $('vinfo').textContent=stops.length?(ab?`${stops.length} Zwischenziel(e). Antippen entfernt eines.`:'Umkehrpunkt gesetzt. Länge und Höhenmeter ergeben sich daraus.'):'';
 }
