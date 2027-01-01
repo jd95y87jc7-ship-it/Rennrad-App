@@ -395,7 +395,7 @@ async function route(radius,dir,alt,via,steep){
 function render(at=0,keep=false){
   best.forEach((r,i)=>{
     const e=document.createElement('div');e.className='r';
-    e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b>${r.same!=null?`<small>ca. ${Math.round(r.same*100)} % Hin- und Rückweg gleich</small>`:''}<small>ca. ${turns(r).toFixed(1)} Abbiegungen je km</small><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(rideHours(r.km,r.hm)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
+    e.innerHTML=`<small>${r.dir==null?`Variante ${i+1}`:`Runde ${i+1} · ${['N','NO','O','SO','S','SW','W','NW'][Math.round(r.dir/45)%8]}${r.long?' · lang gezogen':''}`}</small><b>${r.km.toFixed(1)} km</b><b>${r.hm} hm</b>${r.same!=null?`<small>ca. ${Math.round(r.same*100)} % Hin- und Rückweg gleich</small>`:''}<small>ca. ${turns(r).toFixed(1)} Abbiegungen je km</small><small>${(t=>`Fahrzeit ca. ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} h · zurück gegen ${new Date(new Date(when()).getTime()+t*6e4).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`)(Math.round(rideHours(r.km,r.hm)*60))}</small><small>ca. ${loose(r,1).toFixed(1)} km Schotter · ${loose(r,2).toFixed(1)} km Pflaster</small>`;
     e.onclick=()=>{show(i);$('map').scrollIntoView({behavior:'smooth'})};$('list').append(e);
   });
   if(keep)[...$('list').children].forEach((e,j)=>e.classList.toggle('on',j===at));
@@ -505,7 +505,7 @@ $('go').onclick=async()=>{
       try{
         let dist=km/3;
         for(let n=0;n<3&&!ctl.signal.aborted;n++){
-          const x=await elongated(b,dist);all.push(x);
+          const x=await elongated(b,dist);x.long=true;all.push(x);
           if(Math.abs(x.km-km)<=tk)break;
           dist*=km/x.km;
         }
@@ -514,7 +514,7 @@ $('go').onclick=async()=>{
   }
   for(const [i,dir] of dirs.entries()){
     if(ctl.signal.aborted)break;
-    if(!$('calm').checked&&new Set(all.filter(x=>fits(x)&&differs(x)).map(q=>q.dir)).size>=3)break;
+    if(!$('calm').checked&&new Set(all.filter(x=>fits(x)&&differs(x)).map(q=>q.dir)).size>=3&&all.some(x=>!x.long&&fits(x)&&differs(x)))break;
     $('msg').innerHTML=`Suche passende Runden … Versuch ${i+1} von höchstens ${dirs.length}<progress max="${dirs.length}" value="${i+1}"></progress>`;
     try{
       let a=await route(km*1000/4.9,dir);all.push(a);
@@ -530,7 +530,11 @@ $('go').onclick=async()=>{
   }
   {const d=ok.filter(differs);if(d.length)ok=d}
   if($('calm').checked)ok.sort((a,b)=>turns(a)-turns(b));
-  best=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir)===i).slice(0,3);
+  const uniq=ok.filter((r,i)=>ok.findIndex(q=>q.dir===r.dir&&!q.long===!r.long)===i);
+  best=uniq.slice(0,3);
+  // mindestens eine normale Runde zeigen, wenn es eine passende gibt
+  const normal=uniq.find(x=>!x.long);
+  if(normal&&best.every(x=>x.long))best[best.length<3?best.length:2]=normal;
   const stopped=ctl.signal.aborted;ctl=null;$('go').textContent='Runden suchen';$('go').className='';if(ab||page==='saved')return;
   const miss=r=>Math.abs(r.km-km)/tk+Math.abs(r.hm-hm)/th;
   const near=all.length&&all.reduce((a,b)=>miss(a)<miss(b)?a:b);
