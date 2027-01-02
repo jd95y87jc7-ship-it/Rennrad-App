@@ -199,10 +199,17 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 #infobox th{text-align:center;font-weight:600}
 #infobox th small{margin:2px 0 0;font-size:13px;font-weight:400}
 #infobox tr.on th small{color:#ff5cc0}
+#map #pois{display:flex;flex-direction:column;gap:8px}
+#map #pois button{width:44px;height:44px;margin:0;padding:0;border-radius:10px;background:#fff;color:#333;border:2px solid #0003;display:flex;align-items:center;justify-content:center}
+#map #pois button.on{background:var(--acc);color:#fff;border-color:#fff}
+#map #pois .i{width:24px;height:24px;margin:0}
+body>#pois{display:none!important}
+.cafe.poi-drop{color:#0a6cff}
+.cafe.poi-fuel{color:#c2410c}
 </style>
 </head>
 <body data-page="home">
-<svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.500V5a2 2 0 0 0-4 0v9.500a4 4 0 1 0 4 0z"/></symbol><symbol id="i-gust" viewBox="0 0 24 24"><path d="M3 7h9a2.500 2.500 0 1 0-2.500-2.500M3 12h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><g stroke-width="1.4"><circle cx="5" cy="16" r="4.2"/><circle cx="19" cy="16" r="4.2"/><path d="M5 16 9 9h7l-4.5 7H5M9 9l2.500 7M16 9l3 7M9 9l-.6-2M6.800 7h3.200M16 9l-.7-2.300h2.200c1.800 0 1.800 2.600 .2 2.600"/><circle cx="11.500" cy="16" r="1.1"/></g></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><g stroke-width="1.4"><circle cx="5" cy="16" r="4.2"/><circle cx="19" cy="16" r="4.2"/><path d="M5 16 9 9h7l-4.5 7H5M9 9l2.500 7M16 9l3 7M9 9l-.6-2M6.800 7h3.200M16 9l-.7-2.300h2.200c1.800 0 1.800 2.600 .2 2.600"/><circle cx="11.500" cy="16" r="1.1"/></g><circle cx="5" cy="16" r="4.700" stroke-width="1.200" stroke-dasharray=".6 1.25"/><circle cx="19" cy="16" r="4.700" stroke-width="1.200" stroke-dasharray=".6 1.25"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
+<svg style="display:none"><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.500V5a2 2 0 0 0-4 0v9.500a4 4 0 1 0 4 0z"/></symbol><symbol id="i-gust" viewBox="0 0 24 24"><path d="M3 7h9a2.500 2.500 0 1 0-2.500-2.500M3 12h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol><symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 9h6M14 11h2a2 2 0 0 1 2 2v3a1.500 1.500 0 0 0 3 0V9l-3-3"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-ab" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h6"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><g stroke-width="1.4"><circle cx="5" cy="16" r="4.2"/><circle cx="19" cy="16" r="4.2"/><path d="M5 16 9 9h7l-4.5 7H5M9 9l2.500 7M16 9l3 7M9 9l-.6-2M6.800 7h3.200M16 9l-.7-2.300h2.200c1.800 0 1.800 2.600 .2 2.600"/><circle cx="11.500" cy="16" r="1.1"/></g></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><g stroke-width="1.4"><circle cx="5" cy="16" r="4.2"/><circle cx="19" cy="16" r="4.2"/><path d="M5 16 9 9h7l-4.5 7H5M9 9l2.500 7M16 9l3 7M9 9l-.6-2M6.800 7h3.200M16 9l-.7-2.300h2.200c1.800 0 1.800 2.600 .2 2.600"/><circle cx="11.500" cy="16" r="1.1"/></g><circle cx="5" cy="16" r="4.700" stroke-width="1.200" stroke-dasharray=".6 1.25"/><circle cx="19" cy="16" r="4.700" stroke-width="1.200" stroke-dasharray=".6 1.25"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol></svg>
 <button id="back">‹ Zurück</button>
 <button id="homebtn" aria-label="Zur Startseite"><svg class="i"><use href="#i-home"/></svg>Start</button>
 <h1><img src="icon.png" alt=""><span id="title">Rundtour</span></h1>
@@ -211,10 +218,10 @@ details>label:has(>input[type=checkbox])>input[type=checkbox]:checked{border-col
 
 <div class="seg"><button id="mLoop" class="on"><svg class="i"><use href="#i-loop"/></svg>Rundtour</button><button id="mAB"><svg class="i"><use href="#i-ab"/></svg>A nach B</button></div>
 <div id="map"></div>
+<div id="pois"><button id="pCafe" aria-label="Cafés"><svg class="i"><use href="#i-cafe"/></svg></button><button id="pWater" aria-label="Trinkwasser"><svg class="i"><use href="#i-drop"/></svg></button><button id="pFuel" aria-label="Tankstellen"><svg class="i"><use href="#i-fuel"/></svg></button></div>
 <div class="seg stoprow"><button id="pV">Umkehrpunkt setzen</button><button id="vclear" hidden>Punkte löschen</button></div>
 <p id="vinfo" aria-live="polite"></p>
 <button id="edit" class="sec" hidden>Route anpassen</button>
-<button id="cafe" class="sec"><svg class="i"><use href="#i-cafe"/></svg>Cafés anzeigen</button>
 <p id="cafeinfo" aria-live="polite"></p>
 <button id="info" class="sec">Streckeninfos</button>
 <div id="infobox"></div>
@@ -413,7 +420,7 @@ function drawStops(){
 }
 function addStop(p){if(ab)stops.push(p);else{stops=[p];setPick('A')}drawStops()}
 function setPick(x){pick=x;$('pV').className=x==='V'?'on':'';$('pA').className=x==='A'?'on':'';$('pB').className=x==='B'?'on':''}
-function reset(){best=[];sel=null;showWay(0);$('infobox').innerHTML='';cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
+function reset(){best=[];sel=null;showWay(0);$('infobox').innerHTML='';clearPois();stopEdit();marks=[];if(line)line.remove();others.clearLayers();layer.clearLayers();for(const id of['list','prof','axis'])$(id).innerHTML='';for(const id of['climbs','windinfo','ivl','msg'])$(id).textContent='';$('gpx').hidden=$('save').hidden=true}
 function setMode(x){
   if(ctl)ctl.abort();
   ab=x;stops=[];drawStops();$('pV').textContent=x?'Zwischenziele setzen':'Umkehrpunkt setzen';reset();document.body.classList.toggle('abmode',x);$('mAB').className=x?'on':'';$('mLoop').className=x?'':'on';
@@ -488,7 +495,7 @@ $('go').onclick=async()=>{
   try{localStorage.rt=JSON.stringify({start,km:$('km').value,hm})}catch(e){}
   ctl=new AbortController();$('go').textContent='Abbrechen';$('go').className='stop';$('list').innerHTML='';$('prof').innerHTML=$('axis').innerHTML='';$('gpx').hidden=true;
   if(line)line.remove();
-  sel=null;showWay(0);$('infobox').innerHTML='';stopEdit();cafeRun++;cafeLayer.clearLayers();$('cafeinfo').textContent='';others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
+  sel=null;showWay(0);$('infobox').innerHTML='';stopEdit();clearPois();others.clearLayers();windLayer.clearLayers();$('climbs').textContent=$('windinfo').textContent='';marks=[];layer.clearLayers();$('ivl').textContent='';
   const v=$('dir').value;
   $('msg').scrollIntoView({behavior:'smooth'});
   const w=await weather();
@@ -645,10 +652,6 @@ $('info').onclick=()=>{
   if(!sel){$('infobox').innerHTML='<small>Erst eine Route suchen.</small>';return}
   infoOn=!infoOn;$('info').className=infoOn?'':'sec';routeInfo();
 };
-$('cafe').onclick=()=>{
-  if(!sel){$('cafeinfo').textContent='Erst eine Route suchen.';return}
-  cafesOn=!cafesOn;$('cafe').className=cafesOn?'':'sec';cafes();
-};
 $('done').onclick=stopEdit;
 $('undo').onclick=()=>{
   if(!edit||edit.busy)return;
@@ -662,28 +665,42 @@ function turns(r){
   for(let i=1;i<q.length-1;i++)if(Math.abs((b(q[i],q[i+1])-b(q[i-1],q[i])+540)%360-180)>55){n++;i++}
   return n/(q[q.length-1][3]||1);
 }
-let cafesOn=false,cafeRun=0;
-const cafeLayer=L.layerGroup().addTo(map);
-async function cafes(){
-  const run=++cafeRun;cafeLayer.clearLayers();$('cafeinfo').textContent='';
-  if(!cafesOn||!sel)return;
-  $('cafeinfo').textContent='Suche Cafés …';
+// Orte entlang der Strecke: Cafés, Trinkwasser, Tankstellen
+const POI={
+  cafe:{btn:'pCafe',icon:'cafe',one:'Café',many:'Cafés',q:['nwr["amenity"="cafe"]']},
+  water:{btn:'pWater',icon:'drop',one:'Trinkwasser',many:'Trinkwasserstellen',q:['nwr["amenity"="drinking_water"]','nwr["amenity"~"^(fountain|water_point)$"]["drinking_water"="yes"]']},
+  fuel:{btn:'pFuel',icon:'fuel',one:'Tankstelle',many:'Tankstellen',q:['nwr["amenity"="fuel"]']}
+};
+for(const p of Object.values(POI)){p.on=false;p.run=0;p.layer=L.layerGroup().addTo(map)}
+function clearPois(){for(const p of Object.values(POI)){p.run++;p.layer.clearLayers()}$('cafeinfo').textContent=''}
+async function loadPoi(p){
+  const run=++p.run;p.layer.clearLayers();
+  if(!p.on||!sel)return;
+  $('cafeinfo').textContent=`Suche ${p.many} …`;
   const q=resample(sel.pts);
   try{
-    const line=q.filter((p,i)=>i%2===0||i===q.length-1).map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(',');
-    const res=await timed('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:`[out:json][timeout:25];nwr["amenity"="cafe"](around:200,${line});out center 60;`})});
+    const line=q.filter((x,i)=>i%2===0||i===q.length-1).map(x=>x[1].toFixed(5)+','+x[0].toFixed(5)).join(',');
+    const res=await timed('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:`[out:json][timeout:25];(${p.q.map(f=>`${f}(around:200,${line});`).join('')});out center 80;`})});
     if(!res.ok)throw Error();
     const found=(await res.json()).elements;
-    if(run!==cafeRun)return;
+    if(run!==p.run)return;
     found.forEach(e=>{
       const lat=e.lat??e.center.lat,lon=e.lon??e.center.lon,t=e.tags||{};
       const box=document.createElement('div');box.style.whiteSpace='pre-line';
-      box.textContent=`${t.name||'Café'}\nbei km ${q[nearest(q,[lat,lon])][3].toFixed(1)}\n${t.opening_hours||'Öffnungszeiten unbekannt'}`;
-      L.marker([lat,lon],{icon:L.divIcon({className:'cafe',html:'<svg class="i"><use href="#i-cafe"/></svg>',iconSize:[30,30]})}).bindPopup(box).addTo(cafeLayer);
+      box.textContent=`${t.name||p.one}\nbei km ${q[nearest(q,[lat,lon])][3].toFixed(1)}`+(p.icon==='drop'?'':`\n${t.opening_hours||'Öffnungszeiten unbekannt'}`);
+      L.marker([lat,lon],{icon:L.divIcon({className:'cafe poi-'+p.icon,html:`<svg class="i"><use href="#i-${p.icon}"/></svg>`,iconSize:[30,30]})}).bindPopup(box).addTo(p.layer);
     });
-    $('cafeinfo').textContent=found.length?`${found.length} Cafés an der Strecke. Antippen für Details.`:'Keine Cafés an der Strecke eingetragen.';
-  }catch(e){if(run===cafeRun)$('cafeinfo').textContent='Cafésuche nicht erreichbar. Später noch einmal versuchen.'}
+    $('cafeinfo').textContent=found.length?`${found.length} ${p.many} an der Strecke. Symbol antippen für Details.`:`Keine ${p.many} an der Strecke eingetragen.`;
+  }catch(e){if(run===p.run)$('cafeinfo').textContent=`Suche nach ${p.many} nicht erreichbar. Später noch einmal versuchen.`}
 }
+for(const p of Object.values(POI))$(p.btn).onclick=()=>{
+  if(!sel){$('cafeinfo').textContent='Erst eine Route suchen.';return}
+  p.on=!p.on;$(p.btn).className=p.on?'on':'';
+  if(p.on)loadPoi(p);else{p.run++;p.layer.clearLayers();$('cafeinfo').textContent=''}
+};
+const poiControl=L.control({position:'topright'});
+poiControl.onAdd=()=>{L.DomEvent.disableClickPropagation($('pois'));return $('pois')};
+poiControl.addTo(map);
 // Anteil der Strecke, der an anderer Stelle der Route noch einmal befahren wird
 const sameCache=new WeakMap();
 function selfSame(p){
@@ -728,7 +745,7 @@ function show(i){
   best.forEach((o,j)=>{if(j!==i)L.polyline(o.pts.map(p=>[p[1],p[0]]),{color:'#888',weight:4,opacity:.7}).on('click',ev=>{L.DomEvent.stopPropagation(ev);show(j)}).addTo(others)});
   line=L.polyline(sel.pts.map(p=>[p[1],p[0]]),{weight:4}).addTo(map);
   if(!edit)map.fitBounds(line.getBounds(),{padding:[20,20]});
-  profile();climbs();wind();cafes();weather();routeInfo();markSaved();
+  profile();climbs();wind();Object.values(POI).forEach(loadPoi);weather();routeInfo();markSaved();
   $('gpx').hidden=$('save').hidden=false;$('edit').hidden=!!edit;
   intervals(sel);
 }
